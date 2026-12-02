@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { command } from '../../api.js';
 import { Icon } from '../ui/Icon.jsx';
 const names = {
-  filename: 'Имя файла',
-  firstCell: 'Первая ячейка',
-  identity: 'Имя и дата',
-  tasks: 'Заголовки задач',
-  aiForm: 'Форма ИИ',
-  syntax: 'Синтаксис',
+  filename: 'Failinimi',
+  firstCell: 'Esimene lahter',
+  identity: 'Nimi ja kuupäev',
+  tasks: 'Ülesannete pealkirjad',
+  aiForm: 'TI vorm',
+  syntax: 'Süntaks',
 };
 const icons = { passed: 'check', failed: 'x', skipped: 'minus' };
 export function FormalChecksView({ initial, context, work, busy, action }) {
@@ -32,11 +32,11 @@ export function FormalChecksView({ initial, context, work, busy, action }) {
           }
         >
           <Icon name="play" />
-          {data.runs.length ? 'Запустить снова' : 'Запустить проверки'}
+          {data.runs.length ? 'Käivita uuesti' : 'Käivita kontrollid'}
         </button>
         {data.runs.length > 1 && (
           <select
-            aria-label="Запуск"
+            aria-label="Käivitus"
             value={selected}
             onChange={(e) => {
               setSelected(Number(e.target.value));
@@ -45,18 +45,18 @@ export function FormalChecksView({ initial, context, work, busy, action }) {
           >
             {data.runs.map((r, i) => (
               <option value={i} key={r.id}>
-                Запуск {data.runs.length - i} · {new Date(r.createdAt).toLocaleString('ru-RU')}
+                Käivitus {data.runs.length - i} · {new Date(r.createdAt).toLocaleString('et-EE')}
               </option>
             ))}
           </select>
         )}
       </div>
-      {!run && <p className="muted">Проверки ещё не запускались. Код не исполняется.</p>}
+      {!run && <p className="muted">Kontrolle pole veel käivitatud. Koodi ei käivitata.</p>}
       {run && (
         <>
           <p className={`check-summary ${failed ? 'bad' : 'good'}`}>
-            {failed ? `Не пройдено: ${failed}` : 'Все проверки пройдены'}
-            <span className="muted"> · {new Date(run.createdAt).toLocaleString('ru-RU')}</span>
+            {failed ? `Läbimata: ${failed}` : 'Kõik kontrollid läbitud'}
+            <span className="muted"> · {new Date(run.createdAt).toLocaleString('et-EE')}</span>
           </p>
           <ul className="formal-results">
             {run.results.map((r, i) => (
@@ -79,7 +79,7 @@ export function FormalChecksView({ initial, context, work, busy, action }) {
                       })
                     }
                   >
-                    Ячейка {r.cell}
+                    Lahter {r.cell}
                   </button>
                 )}
               </li>
@@ -92,7 +92,7 @@ export function FormalChecksView({ initial, context, work, busy, action }) {
           aria-live="polite"
           ref={(element) => element?.scrollIntoView({ block: 'nearest' })}
         >
-          <h3>Ячейка {cell.number}</h3>
+          <h3>Lahter {cell.number}</h3>
           <pre className="source-text">{cell.source}</pre>
         </section>
       )}

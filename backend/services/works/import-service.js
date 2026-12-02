@@ -12,7 +12,7 @@ export function importNotebook(store, p) {
     const enrollment = requireStudent(store, p);
     const current = store.repositories.submissions.countCurrentWorks(p.assignmentId, enrollment.id);
     if (current && p.confirmNewVersion !== true)
-      throw new UserError('Подтвердите сохранение новой версии работы студента.');
+      throw new UserError('Kinnitage üliõpilase töö uue versiooni salvestamine.');
   }
   const bytes = Buffer.from(p.base64, 'base64'),
     notebook = readNotebook(bytes);
@@ -40,7 +40,7 @@ export function importNotebook(store, p) {
   } catch {
     // Транзакция откатит записи; уже записанные байты не удаляем при ошибке.
     throw new UserError(
-      'Не удалось завершить импорт. Записи не сохранены. Повторите загрузку; исходный файл не изменён.',
+      'Importi ei õnnestunud lõpetada. Kirjeid ei salvestatud. Laadige uuesti üles; lähtefail ei muutunud.',
     );
   }
   return store.snapshot();
@@ -54,7 +54,7 @@ export function recoverImports(store) {
       store.repositories.submissions.markRecovered(item.id);
     } catch {
       store.repositories.submissions.markFailed(
-        'Импорт был прерван. Исходный файл необходимо загрузить заново.',
+        'Import katkes. Lähtefail tuleb uuesti üles laadida.',
         item.id,
       );
     }

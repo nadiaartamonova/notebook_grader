@@ -5,15 +5,15 @@ import { UserError } from '../errors.js';
 export const MAX_NOTEBOOK_BYTES = 5 * 1024 * 1024;
 export function readNotebook(bytes) {
   if (!bytes.length || bytes.length > MAX_NOTEBOOK_BYTES)
-    throw new UserError('Размер ноутбука должен быть от 1 байта до 5 МБ.');
+    throw new UserError('Märkmiku suurus peab olema 1 baidist kuni 5 MB.');
   let notebook;
   try {
     notebook = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
-    throw new UserError('Файл не является корректным ноутбуком UTF-8 JSON.');
+    throw new UserError('Fail ei ole korrektne UTF-8 JSON-märkmik.');
   }
   if (notebook?.nbformat !== 4 || !Array.isArray(notebook.cells) || notebook.cells.length > 10000)
-    throw new UserError('Нужен ноутбук формата Jupyter 4 с массивом ячеек (не более 10 000).');
+    throw new UserError('Vaja on Jupyter 4 vormingus märkmikku lahtrite massiiviga (kuni 10 000).');
   for (const cell of notebook.cells) {
     if (
       !cell ||
@@ -23,7 +23,7 @@ export function readNotebook(bytes) {
         (Array.isArray(cell.source) && cell.source.every((s) => typeof s === 'string'))
       )
     ) {
-      throw new UserError('В ноутбуке обнаружена ячейка с неверной структурой.');
+      throw new UserError('Märkmikus leiti vale struktuuriga lahter.');
     }
   }
   return notebook;
@@ -64,14 +64,14 @@ export function preparePayload(notebook, student, assignment, requestId, filenam
       /((?:[A-Z]:[\\/]+Users[\\/]+|\/(?:home|Users)\/))([^\\/\r\n"'<>]+)/gi,
       (_, prefix) => {
         counts.paths++;
-        return prefix + '[ПОЛЬЗОВАТЕЛЬ]';
+        return prefix + '[KASUTAJA]';
       },
     );
     value = value.replace(
       /(\b(?:github\.com|gitlab\.com|bitbucket\.org)\/)[a-z0-9_-]+(?:\.[a-z0-9_-]+)*/gi,
       (_, prefix) => {
         counts.handles++;
-        return prefix + '[НИК]';
+        return prefix + '[HÜÜDNIMI]';
       },
     );
     value = value.replace(
@@ -79,13 +79,13 @@ export function preparePayload(notebook, student, assignment, requestId, filenam
       (_, prefix) => {
         counts.labels++;
         counts.names++;
-        return prefix + '[СТУДЕНТ]';
+        return prefix + '[ÜLIÕPILANE]';
       },
     );
     value = replace(
       value,
       /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
-      '[ЭЛЕКТРОННАЯ ПОЧТА]',
+      '[E-POST]',
       'emails',
     );
     const redacted = redactTextNames(value, tokens);
@@ -98,25 +98,25 @@ export function preparePayload(notebook, student, assignment, requestId, filenam
         /(?<![\p{L}\p{N}_])[\p{Lu}][\p{L}\p{M}]+[ \t]+[\p{Lu}][\p{L}\p{M}]+(?![\p{L}\p{N}_])/gu,
       )) {
         if (
-          !match[0].includes('СТУДЕНТ') &&
-          !match[0].includes('ПОЛЬЗОВАТЕЛЬ') &&
+          !match[0].includes('ÜLIÕPILANE') &&
+          !match[0].includes('KASUTAJA') &&
           // Слова целиком заглавными (YYYY HH, AI) — форматы и сокращения, а не имена.
           !match[0].split(/[ \t]+/).some((w) => w === w.toLocaleUpperCase())
         )
-          flag(match[0], 'Пара слов, похожая на имя', cell);
+          flag(match[0], 'Nimesarnane sõnapaar', cell);
       }
     if (student.student_number)
       value = replace(
         value,
         new RegExp(`(?<![\\p{L}\\p{N}])${escaped(student.student_number)}(?![\\p{L}\\p{N}])`, 'gu'),
-        '[УЧЕБНЫЙ НОМЕР]',
+        '[MATRIKLINUMBER]',
         'numbers',
       );
-    value = replace(value, /\+\d(?:[\d ()-]{5,}\d)/g, '[ВОЗМОЖНЫЙ ТЕЛЕФОН]', 'phones');
+    value = replace(value, /\+\d(?:[\d ()-]{5,}\d)/g, '[VÕIMALIK TELEFON]', 'phones');
     value = replace(
       value,
       /!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>|data:image\/[^\s"')>]+/gi,
-      '[ИЗОБРАЖЕНИЕ ИСКЛЮЧЕНО]',
+      '[PILT EEMALDATUD]',
       'images',
     );
     return value;

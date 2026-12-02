@@ -97,11 +97,11 @@ test('safeStorage encryption available/unavailable, metadata only and deletion',
   assert.ok(!readFileSync(join(dir, 'openai-key.bin')).includes(Buffer.from(secret)));
   assert.equal(vault.load(), secret);
   const unavailable = createKeyStore(dir, { ...safe, isEncryptionAvailable: () => false });
-  assert.throws(() => unavailable.save(secret), /Шифрование/);
+  assert.throws(() => unavailable.save(secret), /krüpteerimine/);
   assert.equal(vault.load(), secret);
   vault.remove();
   assert.equal(existsSync(join(dir, 'openai-key.bin')), false);
-  assert.throws(() => unavailable.save(secret), /Шифрование/);
+  assert.throws(() => unavailable.save(secret), /krüpteerimine/);
   assert.equal(existsSync(join(dir, 'openai-key.bin')), false);
 });
 test('OpenAI success: exact confirmed JSON, schema, usage, cost and secret isolation', async (t) => {
@@ -153,7 +153,7 @@ for (const status of [401, 429, 500])
     assert.ok(!result.error.includes('тестового'));
     assert.match(
       result.error,
-      status === 401 ? /Ключ неверный/ : status === 429 ? /закончились средства/ : /OpenAI/,
+      status === 401 ? /Võti on vale/ : status === 429 ? /raha otsas/ : /OpenAI/,
     );
   });
 test('OpenAI 500 retries then succeeds without real delay', async (t) => {
@@ -195,10 +195,10 @@ test('OpenAI timeout and cancellation through command use AbortSignal', async (t
   );
   const result = await runAiCheck(f.s.service, f.confirm(), { timeoutMs: 5 });
   assert.equal(result.status, 'failed');
-  assert.match(result.error, /время ожидания/);
+  assert.match(result.error, /ooteaeg/);
   const pending = f.s.dispatch('runAiCheck', { ...f.confirm(), requestId: 'cancel-test' });
   assert.equal(f.s.dispatch('cancelAiCheck', { ...f.p, requestId: 'cancel-test' }).cancelled, true);
-  assert.match((await pending).error, /отменена/);
+  assert.match((await pending).error, /tühistati/);
 });
 test('confirmation and budget gate prevent network; custom unknown price is null', async (t) => {
   let calls = 0;
@@ -206,7 +206,7 @@ test('confirmation and budget gate prevent network; custom unknown price is null
     calls++;
     return response();
   });
-  await assert.rejects(f.s.dispatch('runAiCheck', f.p), /подтверждён/);
+  await assert.rejects(f.s.dispatch('runAiCheck', f.p), /kinnitamata/);
   assert.equal(calls, 0);
   const stale = f.confirm();
   f.s.dispatch('saveAiSettings', {
@@ -214,14 +214,14 @@ test('confirmation and budget gate prevent network; custom unknown price is null
     model: 'gpt-6.1-terra',
     monthlyLimit: 5,
   });
-  await assert.rejects(f.s.dispatch('runAiCheck', stale), /изменился/);
+  await assert.rejects(f.s.dispatch('runAiCheck', stale), /muutu/);
   await f.s.dispatch('runAiCheck', f.confirm());
   f.s.dispatch('saveAiSettings', {
     profileId: f.p.profileId,
     model: 'gpt-6.1-terra',
     monthlyLimit: 0.0001,
   });
-  await assert.rejects(f.s.dispatch('runAiCheck', f.confirm()), /месячный лимит/);
+  await assert.rejects(f.s.dispatch('runAiCheck', f.confirm()), /kuu kulude limiit/);
   assert.equal(calls, 1);
   f.s.dispatch('saveAiSettings', {
     profileId: f.p.profileId,
@@ -263,7 +263,7 @@ test('connection check uses no work content and hides errors', async () => {
     createOpenAiProvider(secret, async () => {
       throw Error(secret);
     }).check(),
-    /Нет связи/,
+    /puudub ühendus/,
   );
 });
 
@@ -282,6 +282,6 @@ test('OpenAI error detail is shown without the key; failed runs with usage count
     (error) =>
       error.message.includes('multipleOf not supported') &&
       !error.message.includes(key) &&
-      error.message.includes('[КЛЮЧ СКРЫТ]'),
+      error.message.includes('[VÕTI PEIDETUD]'),
   );
 });

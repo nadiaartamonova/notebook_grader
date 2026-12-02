@@ -45,7 +45,7 @@ async function setup(store) {
 }
 const assignment = {
   name: 'Структуры данных',
-  description: 'Условие',
+  description: 'Ülesande tekst',
   additional: 'Дополнение',
   criteria: [
     { name: 'Логика', points: 3, description: 'Полное решение' },
@@ -75,12 +75,12 @@ test('copy includes criteria and rules, excludes enrollments and remains indepen
     expectedRevision: s.snapshot().courses[0].rulesRevision,
     content: 'Исходные правила',
   });
-  s.dispatch('addStudent', { ...p, name: 'Студент', number: '42' });
+  s.dispatch('addStudent', { ...p, name: 'Üliõpilane', number: '42' });
   s.dispatch('saveAssignment', { ...p, ...assignment });
   let state = s.dispatch('copyCourse', {
     profileId: p.profileId,
     sourceId: p.courseId,
-    name: 'Копия',
+    name: 'Koopia',
     group: 'УП',
     year: 2027,
     semester: 'Осень',
@@ -125,10 +125,10 @@ test('revisions preserve original content and reject stale editors and direct SQ
         id: a.id,
         expectedRevision: a.revision_id,
       }),
-    /уже изменено/,
+    /juba muudetud/,
   );
   assert.throws(
-    () => s.run('UPDATE assignment_revisions SET name=? WHERE id=?', 'Ошибка', a.revision_id),
+    () => s.run('UPDATE assignment_revisions SET name=? WHERE id=?', 'Viga', a.revision_id),
     /Immutable/,
   );
   assert.throws(
@@ -139,7 +139,7 @@ test('revisions preserve original content and reject stale editors and direct SQ
   s.dispatch('saveRules', { ...p, expectedRevision: old, content: 'Новые правила' });
   assert.throws(
     () => s.dispatch('saveRules', { ...p, expectedRevision: old, content: 'Старая правка' }),
-    /уже изменены/,
+    /juba muudetud/,
   );
   assert.equal(
     s.get('SELECT rule_revision_id FROM assignment_revisions WHERE id=?', a.revision_id)
@@ -157,9 +157,9 @@ test('invalid scores and cross-profile commands cannot create or modify records'
         s.dispatch('saveAssignment', {
           ...p,
           ...assignment,
-          criteria: [{ name: 'Критерий', points }],
+          criteria: [{ name: 'Kriteerium', points }],
         }),
-      /Баллы/,
+      /Punktid/,
     );
   }
   assert.equal(s.get('SELECT COUNT(*) AS n FROM assignments').n, 0);
@@ -173,9 +173,9 @@ test('invalid scores and cross-profile commands cannot create or modify records'
   assert.throws(
     () =>
       s.dispatch('saveRules', { profileId: other, courseId: p.courseId, content: 'Чужая правка' }),
-    /не найден/,
+    /ei leitud/,
   );
-  assert.throws(() => s.dispatch('createCourse', { ...p, name: 'Ошибка' }), /Профиль изменился/);
+  assert.throws(() => s.dispatch('createCourse', { ...p, name: 'Viga' }), /Profiil on muutunud/);
   assert.equal(s.snapshot().courses.length, 0);
 });
 
@@ -186,11 +186,11 @@ test('student numbers join the same student to courses and allow namesakes', asy
   s.dispatch('addStudent', { ...p, name: 'Иван Иванов', number: '2' });
   assert.throws(
     () => s.dispatch('addStudent', { ...p, name: 'Другой человек', number: '1' }),
-    /другим именем/,
+    /teise nimega/,
   );
   assert.throws(
     () => s.dispatch('addStudent', { ...p, name: 'Иван Иванов', number: '1' }),
-    /уже добавлен/,
+    /juba lisatud/,
   );
   const c2 = s.dispatch('createCourse', {
     profileId: p.profileId,
@@ -223,7 +223,7 @@ test('transaction failure rolls back the entire copied course', async (t) => {
       s.dispatch('copyCourse', {
         profileId: p.profileId,
         sourceId: p.courseId,
-        name: 'Копия',
+        name: 'Koopia',
         group: 'УП',
         year: 2027,
         semester: 'Осень',
@@ -246,7 +246,7 @@ test('migration runner preserves data, applies only new migrations and rolls bac
     migrate(db, [first]);
     migrate(db, [first, (db) => db.exec('ALTER TABLE sample ADD COLUMN label TEXT;')]);
     assert.equal(db.prepare('SELECT name FROM sample').get().name, 'Сохранить');
-    assert.throws(() => migrate(db, [first]), /новой версией/);
+    assert.throws(() => migrate(db, [first]), /uuema versiooniga/);
     assert.throws(
       () =>
         migrate(db, [

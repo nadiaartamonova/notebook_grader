@@ -18,23 +18,23 @@ export function StudentCards({ course, profileId, onRefresh }) {
               {initials(s.name)}
             </span>
             <strong>{s.name}</strong>
-            <small>{s.number || 'Без учебного номера'}</small>
-            <span>Открыть работы →</span>
+            <small>{s.number || 'Matriklinumbrita'}</small>
+            <span>Ava tööd →</span>
           </button>
         ))}
-        {!course.students.length && <p className="hint">Добавьте первого студента группы.</p>}
+        {!course.students.length && <p className="hint">Lisage rühma esimene üliõpilane.</p>}
       </div>
     );
   return (
     <>
       <button className="quiet" onClick={() => select(null)}>
-        ← Все студенты
+        ← Kõik üliõpilased
       </button>
       <h2>{student.name}</h2>
-      <p>Учебный номер: {student.number || 'не указан'}</p>
+      <p>Matriklinumber: {student.number || 'märkimata'}</p>
       <StudentActions key={student.id} {...{ student, course, profileId, onRefresh }} />
       <label>
-        Задание
+        Ülesanne
         <select value={assignment?.id || ''} onChange={(e) => setAssignment(e.target.value)}>
           {activeAssignments.map((a) => (
             <option key={a.id} value={a.id}>
@@ -49,7 +49,7 @@ export function StudentCards({ course, profileId, onRefresh }) {
           {...{ course, assignment, student, profileId, onRefresh }}
         />
       ) : (
-        <p>Сначала добавьте задание курса.</p>
+        <p>Lisage kõigepealt kursusele ülesanne.</p>
       )}
     </>
   );

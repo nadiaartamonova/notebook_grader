@@ -53,7 +53,7 @@ async function workFixture(t) {
     .students[0];
   const assignment = s.dispatch('saveAssignment', {
     ...p,
-    name: 'Задание',
+    name: 'Ülesanne',
     criteria: [
       { name: 'Логика', points: 3 },
       { name: 'Стиль', points: 2 },
@@ -98,20 +98,20 @@ test('scrypt stores distinct salts and hashes only; IPC state never returns cred
   assert.equal(f.store.snapshot().courses.length, 0);
   await assert.rejects(
     f.store.dispatch('selectProfile', { id: first.active, password: 'wrong' }),
-    /Неверный пароль/,
+    /Vale parool/,
   );
 });
 test('strict and development policies are enforced by backend and mismatch is rejected', async (t) => {
   assert.deepEqual(passwordProblems('a', 'test'), []);
   assert.ok(passwordProblems('', 'test').length);
-  assert.ok(passwordProblems('abcdefgh', 'strict').some((x) => x.includes('спецсимвол')));
+  assert.ok(passwordProblems('abcdefgh', 'strict').some((x) => x.includes('erimärk')));
   assert.ok(passwordProblems('!short', 'strict').some((x) => x.includes('8')));
   assert.deepEqual(passwordProblems('абвгдеж!', 'strict'), []);
   const f = fixture(t, { passwordMode: 'strict' });
   await assert.rejects(profile(f.store, 'a'), /8/);
   await assert.rejects(
     f.store.dispatch('createProfile', { name: 'x', password: secret, passwordRepeat: 'different' }),
-    /не совпадают/,
+    /ei kattu/,
   );
   assert.equal(f.store.snapshot().profiles.length, 0);
   await profile(f.store);
@@ -127,10 +127,10 @@ test('five failed attempts lock login for 30 seconds, including parallel attempt
     ),
   );
   assert.ok(results.every((r) => r.status === 'rejected'));
-  assert.match(results[4].reason.message, /30 секунд/);
+  assert.match(results[4].reason.message, /30 sekundi/);
   await assert.rejects(
     f.store.dispatch('selectProfile', { id: created.active, password: secret }),
-    /30 секунд/,
+    /30 sekundi/,
   );
   clock += 30000;
   assert.equal(
@@ -144,7 +144,7 @@ test('legacy profile requires initial password; password change and recovery rot
   assert.equal(f.store.snapshot().profiles[0].needsPassword, 1);
   await assert.rejects(
     f.store.dispatch('selectProfile', { id: 'legacy', password: 'a' }),
-    /Сначала задайте/,
+    /Määrake kõigepealt/,
   );
   const first = await f.store.dispatch('setupPassword', {
     id: 'legacy',
@@ -153,7 +153,7 @@ test('legacy profile requires initial password; password change and recovery rot
   });
   await assert.rejects(
     f.store.dispatch('setupPassword', { id: 'legacy', password: 'b', passwordRepeat: 'b' }),
-    /уже установлен/,
+    /juba määratud/,
   );
   await assert.rejects(
     f.store.dispatch('changePassword', {
@@ -162,7 +162,7 @@ test('legacy profile requires initial password; password change and recovery rot
       password: 'b',
       passwordRepeat: 'b',
     }),
-    /Неверный пароль/,
+    /Vale parool/,
   );
   const changed = await f.store.dispatch('changePassword', {
     profileId: 'legacy',
@@ -174,7 +174,7 @@ test('legacy profile requires initial password; password change and recovery rot
   await f.store.dispatch('leaveProfile');
   await assert.rejects(
     f.store.dispatch('selectProfile', { id: 'legacy', password: 'a' }),
-    /Неверный пароль/,
+    /Vale parool/,
   );
   await assert.rejects(
     f.store.dispatch('recoverProfile', {
@@ -183,7 +183,7 @@ test('legacy profile requires initial password; password change and recovery rot
       password: 'c',
       passwordRepeat: 'c',
     }),
-    /Неверный код/,
+    /Vale taastekood/,
   );
   const recovered = await f.store.dispatch('recoverProfile', {
     id: 'legacy',
@@ -199,7 +199,7 @@ test('legacy profile requires initial password; password change and recovery rot
 test('archive and restore preserve assignment revisions and works, and require correct owner', async (t) => {
   const f = await workFixture(t),
     { s, p } = f;
-  assert.throws(() => s.dispatch('archiveAssignment', p), /Подтвердите/);
+  assert.throws(() => s.dispatch('archiveAssignment', p), /Kinnitage/);
   const archived = s.dispatch('archiveAssignment', { ...p, confirmArchive: true }).courses[0]
     .assignments[0];
   assert.equal(archived.archived, 1);
@@ -209,7 +209,7 @@ test('archive and restore preserve assignment revisions and works, and require c
   const other = await profile(s);
   assert.throws(
     () => s.dispatch('archiveAssignment', { ...p, profileId: other.active, confirmArchive: true }),
-    /не найден/,
+    /ei leitud/,
   );
 });
 test('draft, approval and correction have immutable snapshots, totals and separate AI placeholder', async (t) => {
@@ -218,7 +218,7 @@ test('draft, approval and correction have immutable snapshots, totals and separa
     ...p,
     status: 'draft',
     scores: [],
-    feedback: 'Черновик',
+    feedback: 'Mustand',
   });
   assert.equal(result.current.total, 0);
   assert.equal(result.approved, null);
@@ -230,7 +230,7 @@ test('draft, approval and correction have immutable snapshots, totals and separa
         status: 'approved',
         scores: [],
       }),
-    /всем критериям/,
+    /kõigi kriteeriumide/,
   );
   result = s.dispatch('saveReview', {
     ...p,
@@ -272,7 +272,7 @@ test('draft, approval and correction have immutable snapshots, totals and separa
   );
   assert.throws(
     () => s.dispatch('saveReview', { ...p, expectedReviewId: approvedId, status: 'draft', scores }),
-    /уже изменена/,
+    /juba muudetud/,
   );
 });
 test('grade validation uses pinned criteria and rolls back invalid or incomplete decisions', async (t) => {
@@ -292,11 +292,11 @@ test('grade validation uses pinned criteria and rolls back invalid or incomplete
           status: 'draft',
           scores: [{ ...scores[0], points }, scores[1]],
         }),
-      /шаг/,
+      /samm/,
     );
   assert.throws(
     () => s.dispatch('saveReview', { ...p, status: 'draft', scores: [scores[0], scores[0]] }),
-    /повторяющийся/,
+    /korduv/,
   );
   assert.equal(s.get('SELECT COUNT(*) n FROM teacher_reviews').n, 0);
   assert.equal(s.dispatch('getReview', p).criteria[0].max, 3);
@@ -322,15 +322,18 @@ test('review cannot cross profile, deleted work or changed author boundaries', a
         status: 'draft',
         scores,
       }),
-    /Автор изменился/,
+    /Autor (muutus|on muutunud)/,
   );
   assert.equal(s.get('SELECT COUNT(*) n FROM teacher_reviews').n, 1);
   const other = await profile(s);
-  assert.throws(() => s.dispatch('getReview', { ...p, profileId: other.active }), /не найден/);
+  assert.throws(() => s.dispatch('getReview', { ...p, profileId: other.active }), /ei leitud/);
   await s.dispatch('selectProfile', { id: p.profileId, password: secret });
   s.dispatch('deleteSubmission', { ...p, confirmDelete: true });
-  assert.throws(() => s.dispatch('getReview', p), /недоступна/);
-  assert.throws(() => s.dispatch('saveReview', { ...p, status: 'draft', scores }), /недоступна/);
+  assert.throws(() => s.dispatch('getReview', p), /pole kättesaadav/);
+  assert.throws(
+    () => s.dispatch('saveReview', { ...p, status: 'draft', scores }),
+    /pole kättesaadav/,
+  );
 });
 
 test('migration 4 to 5 preserves password hashes and permits login without persistent session', async (t) => {

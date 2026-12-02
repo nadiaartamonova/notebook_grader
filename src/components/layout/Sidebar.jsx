@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from '../ui/Brand.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { initials } from '../../utils/student-display.js';
+import { isSession, modeLabel, semesterLabel } from '../../utils/labels.js';
 export function Sidebar({ data, course, profile, busy, navigate, mutate, openModal }) {
   const [menu, setMenu] = useState(false),
     [collapsed, setCollapsed] = useState(false);
@@ -28,22 +29,22 @@ export function Sidebar({ data, course, profile, busy, navigate, mutate, openMod
       <Brand />
       <div className={`courses-head ${!course ? 'active' : ''}`}>
         <button className="courses-link" onClick={() => navigate()}>
-          Мои курсы <small>{data.courses.length}</small>
+          Minu kursused <small>{data.courses.length}</small>
         </button>
         <button
           className={`courses-toggle ${collapsed ? 'collapsed' : ''}`}
-          aria-label={collapsed ? 'Показать курсы' : 'Свернуть курсы'}
+          aria-label={collapsed ? 'Näita kursusi' : 'Peida kursused'}
           aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
         >
           <Icon name="chevron" />
         </button>
       </div>
-      <nav className="course-nav" aria-label="Курсы" hidden={collapsed}>
+      <nav className="course-nav" aria-label="Kursused" hidden={collapsed}>
         {data.courses.map((c) => (
           <button
             key={c.id}
-            className={`course-nav-item ${c.mode === 'Сессионное' ? 'session' : 'day'} ${course?.id === c.id ? 'selected' : ''}`}
+            className={`course-nav-item ${isSession(c) ? 'session' : 'day'} ${course?.id === c.id ? 'selected' : ''}`}
             aria-current={course?.id === c.id ? 'page' : undefined}
             onClick={() => navigate(c.id)}
           >
@@ -54,7 +55,7 @@ export function Sidebar({ data, course, profile, busy, navigate, mutate, openMod
               <strong>{c.name}</strong>
               <small>{c.group}</small>
               <small>
-                {c.mode} · {c.semester} {c.year}
+                {modeLabel(c.mode)} · {semesterLabel(c.semester)} {c.year}
               </small>
             </span>
           </button>
@@ -62,22 +63,22 @@ export function Sidebar({ data, course, profile, busy, navigate, mutate, openMod
       </nav>
       <div className="profile-menu-wrap" ref={ref}>
         {menu && (
-          <div className="profile-menu" role="menu" aria-label="Меню профиля">
+          <div className="profile-menu" role="menu" aria-label="Profiili menüü">
             <button role="menuitem" onClick={() => pick(() => openModal({ type: 'aiSettings' }))}>
-              Подключение ИИ
+              TI ühendus
             </button>
             <button
               role="menuitem"
               onClick={() => pick(() => openModal({ type: 'changePassword', profile }))}
             >
-              Сменить пароль
+              Muuda parooli
             </button>
             <button
               role="menuitem"
               disabled={busy}
               onClick={() => pick(() => mutate('leaveProfile', {}, '', () => navigate()))}
             >
-              Выйти из профиля
+              Logi profiilist välja
             </button>
           </div>
         )}

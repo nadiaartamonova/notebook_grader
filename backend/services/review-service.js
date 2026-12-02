@@ -76,10 +76,10 @@ export function saveReview(workspace, p) {
   return workspace.transaction(() => {
     const { item, author, criteria, repo } = context(workspace, p);
     if (author.id !== p.expectedAuthorEventId)
-      throw new UserError('Автор изменился. Откройте оценку заново.');
+      throw new UserError('Autor on muutunud. Avage hindamine uuesti.');
     const previous = repo.latest(author.id);
     if ((previous?.id ?? null) !== (p.expectedReviewId ?? null))
-      throw new UserError('Оценка уже изменена. Откройте её заново.');
+      throw new UserError('Hinnet on juba muudetud. Avage see uuesti.');
     const values = reviewInput(p, criteria),
       id = randomUUID();
     repo.insert({
@@ -101,5 +101,5 @@ export function saveReview(workspace, p) {
 
 export function copyReviewText(workspace, p) {
   context(workspace, p);
-  return { text: text(p.text, 'Текст отзыва', 600000, true) };
+  return { text: text(p.text, 'Tagasiside tekst', 600000, true) };
 }

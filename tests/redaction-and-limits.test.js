@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { preparePayload } from '../backend/domain/notebooks.js';
 import { pastedOverflow } from '../src/utils/text-limit.js';
-const assignment = { name: 'Задание', description: '', additional: '', rules: '', criteria: [] };
+const assignment = { name: 'Ülesanne', description: '', additional: '', rules: '', criteria: [] };
 function prepare(name, source, type = 'markdown', filename = 'Task1.ipynb', task = assignment) {
   return preparePayload(
     { cells: [{ cell_type: type, source }] },
@@ -21,22 +21,28 @@ test('names match diacritics in both directions and decomposed Unicode', () => {
     ['Magi', 'Ma\u0308gi'],
   ]) {
     const result = prepare(name, source);
-    assert.equal(JSON.parse(result.body).cells[0].source, '[СТУДЕНТ]');
+    assert.equal(JSON.parse(result.body).cells[0].source, '[ÜLIÕPILANE]');
     assert.equal(result.findings.names, 1);
   }
 });
 test('filename supplies CamelCase and underscore name parts without generic task tokens', () => {
   for (const filename of ['Task1_KaarelMagi.ipynb', 'Task1_Kaarel_Mägi.ipynb']) {
     const result = prepare('Other Person', 'Kaarel Mägi Task task', 'markdown', filename);
-    assert.equal(JSON.parse(result.body).cells[0].source, '[СТУДЕНТ] [СТУДЕНТ] Task task');
+    assert.equal(JSON.parse(result.body).cells[0].source, '[ÜLIÕPILANE] [ÜLIÕPILANE] Task task');
     assert.equal(result.findings.names, 2);
   }
 });
 test('code preserves expressions and redacts comments without case sensitivity', () => {
   const code = prepare('Max', 'max([1,2]) # Max MAX maximum', 'code');
-  assert.equal(JSON.parse(code.body).cells[0].source, 'max([1,2]) # [СТУДЕНТ] [СТУДЕНТ] maximum');
+  assert.equal(
+    JSON.parse(code.body).cells[0].source,
+    'max([1,2]) # [ÜLIÕPILANE] [ÜLIÕPILANE] maximum',
+  );
   const markdown = prepare('Max', 'Max max MAX maximum');
-  assert.equal(JSON.parse(markdown.body).cells[0].source, '[СТУДЕНТ] [СТУДЕНТ] [СТУДЕНТ] maximum');
+  assert.equal(
+    JSON.parse(markdown.body).cells[0].source,
+    '[ÜLIÕPILANE] [ÜLIÕPILANE] [ÜLIÕPILANE] maximum',
+  );
   assert.equal(prepare('Magi', 'Mägi mägi', 'code').findings.names, 0);
 });
 test('zero name matches are flagged even when the assignment contains the name', () => {

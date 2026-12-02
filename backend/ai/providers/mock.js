@@ -30,7 +30,7 @@ export function createMockProvider(scenario = 'valid') {
         scores: criteria.map((c) => ({
           criterion: c.key,
           points: c.points,
-          justification: 'Тестовый ответ, не оценка качества кода.',
+          justification: 'Testvastus, mitte koodi kvaliteedi hinnang.',
         })),
         findings: input.cells.length
           ? [
@@ -38,8 +38,8 @@ export function createMockProvider(scenario = 'valid') {
                 type: 'assumption',
                 criterion: criteria[0].key,
                 cell: input.cells[0].number,
-                text: 'Тестовое замечание; код не проверялся.',
-                recommendation: 'Проверьте работу самостоятельно.',
+                text: 'Testmärkus; koodi ei kontrollitud.',
+                recommendation: 'Kontrollige tööd ise.',
               },
             ]
           : [],
@@ -54,7 +54,7 @@ export function createMockProvider(scenario = 'valid') {
           type: 'assumption',
           criterion: null,
           cell: 1000001,
-          text: 'Тест',
+          text: 'Test',
           recommendation: '',
         });
       return {

@@ -16,7 +16,7 @@ export function WorkDialog({ title, children, close, busy, small = false }) {
     >
       <div className="panel-head">
         <h2>{title}</h2>
-        <button className="close" aria-label="Закрыть" disabled={busy} onClick={close}>
+        <button className="close" aria-label="Sulge" disabled={busy} onClick={close}>
           <Icon name="close" />
         </button>
       </div>

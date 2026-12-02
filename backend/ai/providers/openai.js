@@ -29,15 +29,15 @@ export function openAiBody({ model, instructions, input }) {
 function httpError(status, detail = '') {
   const error = new UserError(
     (status === 401
-      ? 'Ключ неверный или отозван'
+      ? 'Võti on vale või tühistatud'
       : status === 429
-        ? 'Превышен лимит запросов или закончились средства на счёте OpenAI'
+        ? 'Päringute limiit on ületatud või OpenAI kontol on raha otsas'
         : status >= 500
-          ? 'Сервис OpenAI временно недоступен'
+          ? 'OpenAI teenus pole ajutiselt saadaval'
           : status === 404
-            ? 'Модель недоступна. Проверьте название и доступ в аккаунте OpenAI.'
-            : 'OpenAI отклонил запрос. Проверьте модель и её поддержку структурированного ответа.') +
-      (detail ? ` Ответ OpenAI: ${detail}` : ''),
+            ? 'Mudel pole saadaval. Kontrollige nime ja ligipääsu OpenAI kontol.'
+            : 'OpenAI lükkas päringu tagasi. Kontrollige mudelit ja selle struktureeritud vastuse tuge.') +
+      (detail ? ` OpenAI vastus: ${detail}` : ''),
   );
   error.status = status;
   return error;
@@ -53,7 +53,7 @@ export function createOpenAiProvider(key, fetchImpl = globalThis.fetch) {
       });
     } catch {
       if (options.signal?.aborted) throw options.signal.reason;
-      throw new UserError('Нет связи с OpenAI');
+      throw new UserError('OpenAI-ga puudub ühendus');
     }
     if (!response.ok) {
       // Пояснение OpenAI (например, о неподдерживаемой схеме) помогает понять причину отказа.
@@ -62,7 +62,7 @@ export function createOpenAiProvider(key, fetchImpl = globalThis.fetch) {
       try {
         const body = await response.json();
         if (typeof body?.error?.message === 'string')
-          detail = body.error.message.split(key).join('[КЛЮЧ СКРЫТ]').slice(0, 300);
+          detail = body.error.message.split(key).join('[VÕTI PEIDETUD]').slice(0, 300);
       } catch {
         // Тело без JSON — оставляем общее сообщение.
       }
@@ -75,7 +75,7 @@ export function createOpenAiProvider(key, fetchImpl = globalThis.fetch) {
       await request('https://api.openai.com/v1/models', { method: 'GET', signal });
       return {
         message:
-          'Подключение к OpenAI проверено. Доступность выбранной модели проверяется при запуске.',
+          'Ühendus OpenAI-ga on kontrollitud. Valitud mudeli kättesaadavust kontrollitakse käivitamisel.',
       };
     },
     async review({ signal, ...params }) {
@@ -89,26 +89,27 @@ export function createOpenAiProvider(key, fetchImpl = globalThis.fetch) {
         data = await response.json();
       } catch {
         if (signal?.aborted) throw signal.reason;
-        throw new UserError('OpenAI вернул нечитаемый ответ.');
+        throw new UserError('OpenAI tagastas loetamatu vastuse.');
       }
       if (data.status === 'incomplete')
-        throw new UserError('OpenAI не завершил ответ (incomplete).');
+        throw new UserError('OpenAI ei lõpetanud vastust (incomplete).');
       const content = (data.output ?? [])
         .filter((o) => o.type === 'message')
         .flatMap((o) => o.content ?? []);
       if (content.some((c) => c.type === 'refusal') || data.refusal)
-        throw new UserError('Модель OpenAI отказалась выполнить проверку.');
+        throw new UserError('OpenAI mudel keeldus kontrolli tegemast.');
       if (data.status && data.status !== 'completed')
-        throw new UserError('OpenAI не завершил проверку.');
+        throw new UserError('OpenAI ei lõpetanud kontrolli.');
       let text =
         data.output_text ??
         content
           .filter((c) => c.type === 'output_text')
           .map((c) => c.text)
           .join('');
-      if (typeof text !== 'string' || !text) throw new UserError('OpenAI не вернул текст ответа.');
+      if (typeof text !== 'string' || !text)
+        throw new UserError('OpenAI ei tagastanud vastuse teksti.');
       // Защита от случайного отражения секрета тестовым или ошибочным ответом.
-      text = text.split(key).join('[КЛЮЧ СКРЫТ]');
+      text = text.split(key).join('[VÕTI PEIDETUD]');
       const inputTokens = data.usage?.input_tokens,
         outputTokens = data.usage?.output_tokens;
       if (
@@ -117,7 +118,7 @@ export function createOpenAiProvider(key, fetchImpl = globalThis.fetch) {
         !Number.isInteger(outputTokens) ||
         outputTokens < 0
       )
-        throw new UserError('OpenAI не вернул корректный расход токенов.');
+        throw new UserError('OpenAI ei tagastanud korrektset tokenite kulu.');
       return {
         text,
         usage: {

@@ -12,7 +12,7 @@ export function readOriginal(store, p) {
       type: c.cell_type,
       source: Array.isArray(c.source) ? c.source.join('') : c.source,
     })),
-    excluded: 'Выводы, вложения и HTML не исполняются и не отображаются.',
+    excluded: 'Väljundeid, manuseid ja HTML-i ei käivitata ega kuvata.',
   };
 }
 

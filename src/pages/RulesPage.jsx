@@ -4,8 +4,8 @@ export function RulesPage({ course, mutate, busy }) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Общие требования</h2>
-        <span className="pill">Версия {course.rulesVersion}</span>
+        <h2>Üldnõuded</h2>
+        <span className="pill">Versioon {course.rulesVersion}</span>
       </div>
       <form
         key={course.rulesRevision}
@@ -15,12 +15,12 @@ export function RulesPage({ course, mutate, busy }) {
           mutate(
             'saveRules',
             { courseId: course.id, expectedRevision: course.rulesRevision, content },
-            'Новая версия правил сохранена',
+            'Reeglite uus versioon salvestatud',
           );
         }}
       >
         <label>
-          Текст правил
+          Reeglite tekst
           <TextControl
             as="textarea"
             rows="10"
@@ -30,11 +30,11 @@ export function RulesPage({ course, mutate, busy }) {
           />
         </label>
         <button className="primary" disabled={busy}>
-          {busy ? 'Сохранение…' : 'Сохранить правила'}
+          {busy ? 'Salvestamine…' : 'Salvesta reeglid'}
         </button>
         <p className="hint">
-          Предыдущие версии сохраняются. Задания используют правила, действовавшие при их
-          сохранении. Импорт документов подключим отдельно.
+          Varasemad versioonid säilivad. Ülesanded kasutavad reegleid, mis kehtisid nende
+          salvestamise ajal. Dokumentide import lisandub hiljem.
         </p>
       </form>
     </section>

@@ -41,13 +41,13 @@ export function WorkspaceDialogs({
     return (
       <Modal
         {...common}
-        title={modal.source ? 'Копировать курс' : 'Новая папка курса'}
-        submit={modal.source ? 'Создать копию' : 'Создать курс'}
+        title={modal.source ? 'Kopeeri kursus' : 'Uus kursuse kaust'}
+        submit={modal.source ? 'Loo koopia' : 'Loo kursus'}
         onSubmit={(f) =>
           mutate(
             modal.source ? 'copyCourse' : 'createCourse',
             { ...Object.fromEntries(f), sourceId: modal.source?.id },
-            modal.source ? 'Независимая копия курса сохранена' : 'Курс сохранён',
+            modal.source ? 'Kursuse sõltumatu koopia salvestatud' : 'Kursus salvestatud',
             () => {
               setSearch('');
               setYear('all');
@@ -64,20 +64,20 @@ export function WorkspaceDialogs({
     return (
       <Modal
         {...common}
-        title="Новый студент"
+        title="Uus üliõpilane"
         onSubmit={(f) =>
           mutate(
             'addStudent',
             { ...Object.fromEntries(f), courseId: course.id },
-            'Студент добавлен',
+            'Üliõpilane lisatud',
           )
         }
       >
-        <Field label="Имя и фамилия" name="name" required maxLength={100} />
-        <Field label="Учебный номер (необязательно)" name="number" maxLength={50} />
+        <Field label="Ees- ja perekonnanimi" name="name" required maxLength={100} />
+        <Field label="Matriklinumber (valikuline)" name="number" maxLength={50} />
         <p className="hint">
-          Номер помогает отличать однофамильцев и связать студента с несколькими курсами. Без номера
-          создаётся отдельная карточка студента.
+          Number aitab eristada samanimelisi ja siduda üliõpilast mitme kursusega. Ilma numbrita
+          luuakse eraldi üliõpilase kaart.
         </p>
       </Modal>
     );
@@ -86,7 +86,7 @@ export function WorkspaceDialogs({
       <Modal
         {...common}
         wide
-        title={modal.assignment ? 'Редактирование задания' : 'Новое задание'}
+        title={modal.assignment ? 'Ülesande muutmine' : 'Uus ülesanne'}
         onSubmit={(f) =>
           mutate(
             'saveAssignment',
@@ -98,7 +98,7 @@ export function WorkspaceDialogs({
               id: modal.assignment?.id,
               expectedRevision: modal.assignment?.revision_id,
             },
-            'Задание и критерии сохранены',
+            'Ülesanne ja kriteeriumid salvestatud',
           )
         }
       >

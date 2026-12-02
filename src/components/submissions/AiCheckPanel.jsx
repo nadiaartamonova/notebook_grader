@@ -3,16 +3,16 @@ import { command } from '../../api.js';
 import { AiSettings } from '../forms/AiSettings.jsx';
 import { Icon } from '../ui/Icon.jsx';
 const statuses = {
-  queued: 'В очереди',
-  running: 'Выполняется',
-  completed: 'Завершена',
-  failed: 'Ошибка',
-  interrupted: 'Прервана',
+  queued: 'Järjekorras',
+  running: 'Käib',
+  completed: 'Lõpetatud',
+  failed: 'Viga',
+  interrupted: 'Katkestatud',
 };
 const types = {
-  violation: 'Нарушение',
-  recommendation: 'Рекомендация',
-  assumption: 'Предположение',
+  violation: 'Rikkumine',
+  recommendation: 'Soovitus',
+  assumption: 'Oletus',
 };
 export function AiCheckPanel({ context, work, onRefresh, onReview }) {
   const p = { ...context, importId: work.importId };
@@ -63,7 +63,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
   const fmt = (n) => String(n).replace('.', ',');
   const duration = (run) =>
     run.started_at && run.finished_at
-      ? ((new Date(run.finished_at) - new Date(run.started_at)) / 1000).toFixed(0) + ' с'
+      ? ((new Date(run.finished_at) - new Date(run.started_at)) / 1000).toFixed(0) + ' s'
       : '—';
   return (
     <section className="ai-panel">
@@ -76,7 +76,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
         <>
           {settings.mockAvailable && (
             <button className="quiet" onClick={() => setProvider('mock')}>
-              Использовать тестовый поставщик
+              Kasuta testteenusepakkujat
             </button>
           )}
           <AiSettings profileId={context.profileId} onSaved={setSettings} />
@@ -93,11 +93,11 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
               }
             >
               <Icon name="spark" />
-              {runs.length ? 'Проверить ещё раз' : 'Подготовить отправку'}
+              {runs.length ? 'Kontrolli uuesti' : 'Valmista saatmine ette'}
             </button>
             {settings?.mockAvailable && (
               <select
-                aria-label="Поставщик"
+                aria-label="Teenusepakkuja"
                 value={provider}
                 onChange={(e) => {
                   setProvider(e.target.value);
@@ -105,7 +105,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
                 }}
               >
                 <option value="openai">OpenAI</option>
-                <option value="mock">Тестовый (без сети)</option>
+                <option value="mock">Test (võrguta)</option>
               </select>
             )}
           </div>
@@ -113,39 +113,39 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
       )}
       {preview && !running && (
         <div className="confirm-card">
-          <h3>Подтверждение отправки</h3>
+          <h3>Saatmise kinnitamine</h3>
           <dl>
-            <dt>Модель</dt>
+            <dt>Mudel</dt>
             <dd>
-              {preview.provider === 'openai' ? 'OpenAI' : 'Тестовый'} · {preview.model}
+              {preview.provider === 'openai' ? 'OpenAI' : 'Test'} · {preview.model}
             </dd>
-            <dt>Объём</dt>
-            <dd>≈ {preview.inputTokens.toLocaleString('ru-RU')} токенов</dd>
-            <dt>Стоимость</dt>
+            <dt>Maht</dt>
+            <dd>≈ {preview.inputTokens.toLocaleString('et-EE')} tokenit</dd>
+            <dt>Maksumus</dt>
             <dd>
               {preview.inputCost === null
-                ? 'неизвестна'
-                : `≈ $${preview.inputCost.toFixed(3)} за вход + ответ (расчётно)`}
+                ? 'teadmata'
+                : `≈ $${preview.inputCost.toFixed(3)} sisend + vastus (hinnanguline)`}
             </dd>
-            <dt>За месяц</dt>
+            <dt>Kuu jooksul</dt>
             <dd>
-              ${preview.spent.toFixed(2)} из ${Number(preview.monthlyLimit).toFixed(2)}
+              ${preview.spent.toFixed(2)} / ${Number(preview.monthlyLimit).toFixed(2)}
             </dd>
           </dl>
           <details>
-            <summary>Показать, что отправляется</summary>
+            <summary>Näita, mida saadetakse</summary>
             <pre className="source-text">{JSON.stringify(preview.request, null, 2)}</pre>
           </details>
           <p className="hint">
-            Уходит только обезличенная копия — без оригинала и карточки студента. OpenAI не хранит
-            ответ (store: false).
+            Saadetakse ainult anonüümitud koopia — ilma originaali ja üliõpilase kaardita. OpenAI
+            vastust ei salvesta (store: false).
           </p>
           <div className="form-actions">
             <button className="secondary" disabled={busy} onClick={() => setPreview(null)}>
-              Отмена
+              Loobu
             </button>
             <button className="primary" disabled={busy} onClick={send}>
-              Подтвердить и отправить
+              Kinnita ja saada
             </button>
           </div>
         </div>
@@ -153,12 +153,12 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
       {running && (
         <div className="running-card" role="status">
           <span className="spinner" aria-hidden="true" />
-          Проверка выполняется… обычно до минуты
+          Kontroll käib… tavaliselt kuni minut
           <button
             className="secondary"
             onClick={() => act(() => command('cancelAiCheck', { ...p, requestId: running }))}
           >
-            Отменить
+            Tühista
           </button>
         </div>
       )}
@@ -166,22 +166,22 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
         <div className="ai-banner">
           <Icon name="star" />
           <span>
-            Итог ИИ: <b>{fmt(latest.scores.reduce((sum, s) => sum + s.points, 0))}</b> из{' '}
+            TI tulemus: <b>{fmt(latest.scores.reduce((sum, s) => sum + s.points, 0))}</b> /{' '}
             {fmt(latest.scores.reduce((sum, s) => sum + s.maximum, 0))}
           </span>
           <button className="primary" onClick={onReview}>
-            Перейти к оценке
+            Mine hindama
           </button>
         </div>
       )}
-      {runs.length > 0 && <h3 className="section-space">История проверок</h3>}
+      {runs.length > 0 && <h3 className="section-space">Kontrollide ajalugu</h3>}
       {runs.map((run, index) => (
         <details key={run.id} className="run-card" open={index === 0}>
           <summary>
             <span className={`badge badge-run-${run.status}`}>{statuses[run.status]}</span>
             <span>
               {run.model} · {run.prompt_version} ·{' '}
-              {new Date(run.started_at ?? run.finished_at).toLocaleString('ru-RU')}
+              {new Date(run.started_at ?? run.finished_at).toLocaleString('et-EE')}
             </span>
             <span className="muted run-meta">
               {duration(run)}
@@ -198,7 +198,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
                 })
               }
             >
-              Отменить запуск
+              Tühista käivitus
             </button>
           )}
           {run.error && <p className="error">{run.error}</p>}
@@ -234,7 +234,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
                         })
                       }
                     >
-                      Ячейка {f.cell}
+                      Lahter {f.cell}
                     </button>
                   )}
                 </li>
@@ -243,13 +243,13 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
           )}
           {run.feedback && <p className="run-feedback">{run.feedback}</p>}
           <p className="muted run-tokens">
-            Токены: вход {run.input_tokens ?? '—'}, выход {run.output_tokens ?? '—'}
+            Tokenid: sisend {run.input_tokens ?? '—'}, väljund {run.output_tokens ?? '—'}
           </p>
         </details>
       ))}
       {cell && (
         <section aria-live="polite" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
-          <h3>Ячейка {cell.number}</h3>
+          <h3>Lahter {cell.number}</h3>
           <pre className="source-text">{cell.source}</pre>
         </section>
       )}

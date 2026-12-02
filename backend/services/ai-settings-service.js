@@ -31,12 +31,12 @@ export function aiSettingsCommand(w, command, p) {
       p.monthlyLimit < 0 ||
       p.monthlyLimit > 100000
     )
-      throw new UserError('Укажите модель и месячный лимит от 0 до 100000 USD.');
+      throw new UserError('Määrake mudel ja kuulimiit vahemikus 0 kuni 100000 USD.');
     w.transaction(() => createAiRepository(w.connection).savePreferences(p.model, p.monthlyLimit));
     return getAiSettings(w, p);
   }
   const vault = w.aiRuntime?.keyStore;
-  if (!vault) throw new UserError('Настоящий ИИ и хранение ключа доступны только в Electron.');
+  if (!vault) throw new UserError('Päris TI ja võtme salvestamine on saadaval ainult Electronis.');
   if (command === 'saveAiKey') {
     vault.save(p.key);
     return getAiSettings(w, p);
@@ -54,9 +54,9 @@ export function aiSettingsCommand(w, command, p) {
       })
       .catch((error) => {
         if (error instanceof UserError) throw error;
-        throw new UserError('Не удалось проверить подключение к OpenAI за 12 секунд.');
+        throw new UserError('Ühendust OpenAI-ga ei õnnestunud 12 sekundi jooksul kontrollida.');
       });
-  throw new UserError('Неизвестная команда подключения ИИ.');
+  throw new UserError('Tundmatu TI ühenduse käsk.');
 }
 export const aiSettingsCommands = new Set([
   'getAiSettings',

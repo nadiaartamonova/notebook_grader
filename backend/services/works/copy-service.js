@@ -9,7 +9,7 @@ import { newId, nowIso, requireImport } from './context.js';
 function copyContext(store, p) {
   const item = requireImport(store, p);
   const version = store.repositories.submissions.findAuthorVersion(item.id);
-  if (!version) throw new UserError('Сначала назначьте автора работы.');
+  if (!version) throw new UserError('Määrake kõigepealt töö autor.');
   const latest = () => store.repositories.submissions.latestCopy(version.authorEventId);
   return { item, version, latest, ai: createAiRepository(store.connection) };
 }
@@ -69,7 +69,7 @@ export function saveCopy(store, p) {
   const { version, latest, ai } = copyContext(store, p);
   const current = latest();
   if (!current || current.id !== p.expectedId)
-    throw new UserError('Копия уже изменена. Откройте её заново.');
+    throw new UserError('Koopiat on juba muudetud. Avage see uuesti.');
   parsePreparedCopy(p.body, current.request_id);
   const copyId = insertCopy(store, version, {
     revision: current.revision + 1,

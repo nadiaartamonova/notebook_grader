@@ -39,39 +39,38 @@ export function StudentActions({ student, course, profileId, onRefresh }) {
     <>
       <div className="work-actions">
         <button className="secondary" onClick={() => open('edit')}>
-          Редактировать студента
+          Muuda üliõpilast
         </button>
         <button className="secondary" onClick={() => open('exclude')}>
-          Исключить из группы
+          Eemalda rühmast
         </button>
       </div>
       {mode && (
         <Modal
-          title={mode === 'edit' ? 'Редактирование студента' : 'Исключение из группы'}
+          title={mode === 'edit' ? 'Üliõpilase muutmine' : 'Rühmast eemaldamine'}
           busy={busy}
           error={error}
           onClose={() => setMode(null)}
           onSubmit={save}
-          submit={mode === 'edit' ? 'Сохранить' : 'Исключить'}
+          submit={mode === 'edit' ? 'Salvesta' : 'Eemalda'}
         >
           {mode === 'edit' ? (
             <>
               <Field
-                label="Имя и фамилия"
+                label="Ees- ja perekonnanimi"
                 name="name"
                 defaultValue={student.name}
                 maxLength={100}
                 required
               />
               <Field
-                label="Учебный номер"
+                label="Matriklinumber"
                 name="number"
                 defaultValue={student.number}
                 maxLength={50}
               />
               <p className="hint">
-                Карточка общая для курсов этого профиля. Уже подготовленные копии для ИИ не
-                изменятся.
+                Kaart on selle profiili kursustele ühine. Juba ettevalmistatud TI koopiad ei muutu.
               </p>
             </>
           ) : (
@@ -80,12 +79,12 @@ export function StudentActions({ student, course, profileId, onRefresh }) {
                 {student.name} · {course.group}
               </p>
               <p>
-                Если в курсе есть текущие работы студента, сначала переназначьте или удалите их.
-                История сохраняется.
+                Kui kursusel on üliõpilase kehtivaid töid, määrake need kõigepealt ümber või
+                kustutage. Ajalugu säilib.
               </p>
               <label className="checkline">
                 <input type="checkbox" name="confirm" required />
-                Подтверждаю исключение из этой группы
+                Kinnitan eemaldamise sellest rühmast
               </label>
             </>
           )}

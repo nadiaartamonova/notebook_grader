@@ -68,7 +68,7 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
         if (updated[i].saved) continue;
         try {
           const row = updated[i];
-          if (row.file.size > 5 * 1024 * 1024) throw new Error('Файл превышает 5 МБ.');
+          if (row.file.size > 5 * 1024 * 1024) throw new Error('Fail ületab 5 MB.');
           await command('importNotebook', {
             ...context,
             name: row.file.name,
@@ -76,7 +76,7 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
             studentId: student?.id || row.studentId || null,
             confirmNewVersion: repeat,
           });
-          updated[i] = { ...row, saved: true, message: 'Сохранено' };
+          updated[i] = { ...row, saved: true, message: 'Salvestatud' };
         } catch (e) {
           updated[i] = { ...updated[i], message: e.message };
         }
@@ -103,7 +103,7 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
   return (
     <section className="panel work-panel">
       <div className="panel-head">
-        <h2>Работы {student ? 'студента' : 'студентов'}</h2>
+        <h2>{student ? 'Üliõpilase tööd' : 'Üliõpilaste tööd'}</h2>
         <button
           className="primary"
           disabled={busy}
@@ -113,7 +113,7 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
           }}
         >
           <Icon name="upload" />
-          Загрузить работы
+          Laadi tööd üles
         </button>
       </div>
       {error && !view && (
@@ -123,8 +123,8 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
       )}
       {!works.length && (
         <div className="empty">
-          <h3>Работ пока нет</h3>
-          <p>Загрузите один или несколько файлов. Повторная сдача сохранится отдельной версией.</p>
+          <h3>Töid veel pole</h3>
+          <p>Laadige üles üks või mitu faili. Korduv esitus salvestatakse eraldi versioonina.</p>
         </div>
       )}
       {works.length > 0 && (
@@ -155,8 +155,8 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
       )}
       {view?.type === 'delete' && (
         <ConfirmDialog
-          title="Удалить работу?"
-          confirm="Удалить"
+          title="Kustutada töö?"
+          confirm="Kustuta"
           danger
           busy={busy}
           error={error}
@@ -174,26 +174,24 @@ export function AssignmentWorks({ course, assignment, student, profileId, onRefr
           }
         >
           <p>
-            <strong>{view.work.studentName || 'Автор не назначен'}</strong> · {view.work.file}
+            <strong>{view.work.studentName || 'Autor määramata'}</strong> · {view.work.file}
           </p>
-          <p className="muted">
-            Работа исчезнет из списка. Файл и история останутся на компьютере.
-          </p>
+          <p className="muted">Töö kaob loendist. Fail ja ajalugu jäävad arvutisse alles.</p>
         </ConfirmDialog>
       )}
       {view && view.type !== 'delete' && (
         <WorkDialog
           title={
             {
-              upload: 'Загрузка работ',
-              changeAuthor: 'Изменить автора',
-              history: 'История работы',
-              review: 'Оценка работы',
-              checks: 'Формальные проверки',
-              ai: 'Проверка с ИИ',
-              assign: 'Автор работы',
-              original: 'Исходный текст',
-              copy: 'Подготовка копии для ИИ',
+              upload: 'Tööde üleslaadimine',
+              changeAuthor: 'Muuda autorit',
+              history: 'Töö ajalugu',
+              review: 'Töö hindamine',
+              checks: 'Formaalsed kontrollid',
+              ai: 'TI kontroll',
+              assign: 'Töö autor',
+              original: 'Lähtetekst',
+              copy: 'TI koopia ettevalmistamine',
             }[view.type]
           }
           busy={busy}

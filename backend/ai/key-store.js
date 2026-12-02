@@ -6,17 +6,17 @@ export function createKeyStore(directory, safeStorage) {
   function available() {
     if (!safeStorage.isEncryptionAvailable())
       throw new UserError(
-        'Шифрование ключа недоступно в этой учётной записи ОС. Ключ не сохранён.',
+        'Võtme krüpteerimine pole selles OS-i kasutajakontos saadaval. Võtit ei salvestatud.',
       );
   }
   function load() {
     available();
-    if (!existsSync(path)) throw new UserError('Сначала сохраните ключ OpenAI.');
+    if (!existsSync(path)) throw new UserError('Salvestage kõigepealt OpenAI võti.');
     try {
       return safeStorage.decryptString(readFileSync(path));
     } catch {
       throw new UserError(
-        'Не удалось расшифровать ключ. Сохраните его заново в текущей учётной записи ОС.',
+        'Võtit ei õnnestunud dekrüpteerida. Salvestage see praeguses OS-i kasutajakontos uuesti.',
       );
     }
   }
@@ -34,12 +34,12 @@ export function createKeyStore(directory, safeStorage) {
     save(key) {
       available();
       if (typeof key !== 'string' || !/^[\x21-\x7e]{20,512}$/.test(key))
-        throw new UserError('Введите ключ API без пробелов (20–512 символов).');
+        throw new UserError('Sisestage API võti tühikuteta (20–512 märki).');
       try {
         writeFileSync(path + '.tmp', safeStorage.encryptString(key), { mode: 0o600 });
         renameSync(path + '.tmp', path);
       } catch {
-        throw new UserError('Не удалось сохранить зашифрованный ключ.');
+        throw new UserError('Krüpteeritud võtit ei õnnestunud salvestada.');
       }
       return this.info();
     },
@@ -48,7 +48,7 @@ export function createKeyStore(directory, safeStorage) {
         rmSync(path, { force: true });
         rmSync(path + '.tmp', { force: true });
       } catch {
-        throw new UserError('Не удалось удалить файл ключа.');
+        throw new UserError('Võtmefaili ei õnnestunud kustutada.');
       }
       return { hasKey: false, last4: '' };
     },

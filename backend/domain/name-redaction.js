@@ -12,6 +12,18 @@ const generic = new Set([
   'ipynb',
   'задание',
   'работа',
+  'ulesanne',
+  'kodutoo',
+]);
+
+// Anonüümimise tähiste sõnu ei loeta nimedeks (ka varasemaid venekeelseid).
+const markerWords = new Set([
+  'uliopilane',
+  'kasutaja',
+  'huudnimi',
+  'студент',
+  'пользователь',
+  'ник',
 ]);
 
 export function nameTokens(name, filename = '') {
@@ -66,7 +78,7 @@ export function redactNames(source, tokens, caseSensitive = false) {
   for (const match of normalized.matchAll(pattern)) {
     const start = starts[match.index],
       end = ends[match.index + match[0].length - 1];
-    result += source.slice(cursor, start) + '[СТУДЕНТ]';
+    result += source.slice(cursor, start) + '[ÜLIÕPILANE]';
     cursor = end;
     count++;
   }
@@ -97,11 +109,11 @@ export function redactTextNames(source, tokens) {
     /(?<![\p{L}\p{N}_\[])[\p{L}\p{M}]+(?![\p{L}\p{N}_\]])/gu,
     (word) => {
       const folded = fold(word).toLowerCase();
-      if (folded.length < 3 || ['студент', 'пользователь', 'ник'].includes(folded)) return word;
+      if (folded.length < 3 || markerWords.has(folded)) return word;
       const matches = parts.map((part) => ({ part, d: distance(folded, part) }));
       if (matches.some((m) => m.part.length >= 5 && m.d === 1)) {
         typos++;
-        return '[СТУДЕНТ]';
+        return '[ÜLIÕPILANE]';
       }
       if (
         matches.some(
@@ -116,7 +128,7 @@ export function redactTextNames(source, tokens) {
               folded.length <= m.part.length + 4),
         )
       )
-        suspicious.push({ text: word, reason: 'Возможная опечатка в имени' });
+        suspicious.push({ text: word, reason: 'Võimalik trükiviga nimes' });
       return word;
     },
   );

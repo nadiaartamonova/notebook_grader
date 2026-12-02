@@ -11,15 +11,15 @@ module.exports = async function (window, page) {
   return window.webContents.executeJavaScript(`(async()=>{
     const until=async(fn)=>{for(let i=0;i<100;i++){const v=fn();if(v)return v;await new Promise(r=>setTimeout(r,50));}throw Error('Redaction UI timeout');};
     const button=async(text)=>{const el=await until(()=>Array.from(document.querySelectorAll('button')).find(b=>(b.textContent.trim()===text||b.getAttribute('aria-label')===text)));el.click();};
-    const course=await until(()=>Array.from(document.querySelectorAll('.course-nav-item')).find(b=>b.textContent.includes('Обезличивание')));course.click();await button('Открыть задание');await button('Копия');
+    const course=await until(()=>Array.from(document.querySelectorAll('.course-nav-item')).find(b=>b.textContent.includes('Обезличивание')));course.click();await button('Ava ülesanne');await button('Koopia');
     await until(()=>document.querySelector('.manual-redaction')?.textContent.includes('Alice Smith'));
-    await button('К ячейке 1');
+    await button('Lahtri juurde 1');
     const editor=document.querySelector('.payload-editor');
     if(!editor.value.slice(editor.selectionStart,editor.selectionEnd).includes('"number": 1'))throw Error('Cell navigation failed');
     if(!editor.value.includes('max_len = max(a)'))throw Error('Code changed');
-    await button('Подготовить заново');await until(()=>document.querySelector('dialog').textContent.includes('Редакция копии: 2'));
-    if(!document.querySelector('.copy-status')?.textContent.includes('не подтверждена'))throw Error('Regenerated copy unexpectedly reviewed');
-    await button('Сохранить копию');await until(()=>!document.querySelector('dialog[open]'));
+    await button('Valmista uuesti ette');await until(()=>document.querySelector('dialog').textContent.includes('Koopia redaktsioon: 2'));
+    if(!document.querySelector('.copy-status')?.textContent.includes('kinnitamata'))throw Error('Regenerated copy unexpectedly reviewed');
+    await button('Salvesta koopia');await until(()=>!document.querySelector('dialog[open]'));
     return {manualReview:true,cellNavigation:true,regeneration:true,codePreserved:true};
   })()`);
 };

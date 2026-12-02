@@ -18,7 +18,7 @@ const md = (source) => ({ cell_type: 'markdown', source }),
   nb = (...cells) => ({ nbformat: 4, cells });
 const settings = defaultSettings();
 test('filename: literal template, Latin diacritics, no whitespace or regex injection', () => {
-  const opts = { ...settings, filenamePattern: 'Task1_{Имя}.ipynb' };
+  const opts = { ...settings, filenamePattern: 'Task1_{Nimi}.ipynb' };
   for (const filename of ['Task1_KaarelMägi.ipynb', 'Task1_Žõü.ipynb', 'Task1_Ma\u0308gi.ipynb'])
     assert.equal(filenameCheck(nb(), { ...opts, filename })[0].status, 'passed');
   for (const filename of [
@@ -78,12 +78,7 @@ test('AI form: separate detection, blank subquestions, answered separators, tail
   assert.equal(results[0].status, 'passed');
   assert.deepEqual(
     results.slice(1).map((r) => r.message),
-    [
-      'Не заполнен пункт 2a.',
-      'Не заполнен пункт 2b.',
-      'Не заполнен пункт 2c.',
-      'Не заполнен пункт 8.',
-    ],
+    ['Täitmata punkt 2a.', 'Täitmata punkt 2b.', 'Täitmata punkt 2c.', 'Täitmata punkt 8.'],
   );
   assert.equal(aiFormCheck(nb(), settings)[0].status, 'failed');
   assert.equal(
@@ -127,7 +122,7 @@ test('read-only real notebook fixture', { skip: !realFile || !existsSync(realFil
   );
   assert.equal(results.find((r) => r.check === 'aiForm').status, 'passed');
   for (const item of ['2a', '2b', '2c', '8'])
-    assert.ok(results.some((r) => r.message === `Не заполнен пункт ${item}.`));
+    assert.ok(results.some((r) => r.message === `Täitmata punkt ${item}.`));
 });
 async function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'practicum-formal-')),
@@ -189,7 +184,7 @@ test('persist runs, pinned settings, copy course, immutable and transactional hi
   );
   const first = s.dispatch('runFormalChecks', p).runs[0];
   assert.equal(first.assignmentRevisionId, assignment.revision_id);
-  assert.ok(first.results.some((r) => r.message.includes('не меньше 3')));
+  assert.ok(first.results.some((r) => r.message.includes('vähemalt 3')));
   const second = s.dispatch('runFormalChecks', p).runs;
   assert.equal(second.length, 2);
   assert.notEqual(second[0].id, first.id);
@@ -229,7 +224,7 @@ test('unassigned work is rejected and invalid settings roll back a new revision'
   });
   const work = state.courses[0].assignments[0].works.find((w) => !w.studentId);
   for (const command of ['getFormalChecks', 'runFormalChecks'])
-    assert.throws(() => s.dispatch(command, { ...p, importId: work.importId }), /автора/);
+    assert.throws(() => s.dispatch(command, { ...p, importId: work.importId }), /autor/);
   assert.throws(
     () =>
       s.dispatch('saveAssignment', {
@@ -240,7 +235,7 @@ test('unassigned work is rejected and invalid settings roll back a new revision'
         criteria: [{ name: 'Logic', points: 5 }],
         formalChecks: { taskCount: -1 },
       }),
-    /Число задач/,
+    /Ülesannete arv/,
   );
   assert.equal(s.snapshot().courses[0].assignments[0].revision_id, assignment.revision_id);
 });

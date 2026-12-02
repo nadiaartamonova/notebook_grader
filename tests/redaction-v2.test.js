@@ -22,10 +22,10 @@ test('v2: joined names in either order and diacritics are replaced', () => {
     'KAAREL-MÄGI',
     'mägi_kaarel',
   ])
-    assert.equal(prepare(word).text, '[СТУДЕНТ]');
+    assert.equal(prepare(word).text, '[ÜLIÕPILANE]');
 });
 test('v2: one edit of long name is replaced; short typos and distance two are manual', () => {
-  assert.equal(prepare('Karel').text, '[СТУДЕНТ]');
+  assert.equal(prepare('Karel').text, '[ÜLIÕPILANE]');
   for (const word of ['Mäggi', 'Krel', 'Kremägi']) {
     const result = prepare(word);
     assert.equal(result.text, word);
@@ -33,14 +33,14 @@ test('v2: one edit of long name is replaced; short typos and distance two are ma
   }
   assert.equal(prepare('Karel').findings.typos, 1);
   for (const source of ['# Karel', 'print("Karel")'])
-    assert.ok(prepare(source, 'code').text.includes('[СТУДЕНТ]'));
+    assert.ok(prepare(source, 'code').text.includes('[ÜLIÕPILANE]'));
   assert.equal(prepare('Karel = 1', 'code').text, 'Karel = 1');
 });
 test('v2: author labels replace arbitrary spelling, preserving comments and quotes', () => {
   for (const label of ['Nimi', 'Name', 'Имя', 'Autor', 'Author', 'Õpilane', 'Student'])
-    assert.equal(prepare(`${label}: Karel Megi`).text, `${label}: [СТУДЕНТ]`);
-  assert.equal(prepare('# autor: kaarel', 'code').text, '# autor: [СТУДЕНТ]');
-  assert.equal(prepare('print("Nimi: Karel Megi")', 'code').text, 'print("Nimi: [СТУДЕНТ]")');
+    assert.equal(prepare(`${label}: Karel Megi`).text, `${label}: [ÜLIÕPILANE]`);
+  assert.equal(prepare('# autor: kaarel', 'code').text, '# autor: [ÜLIÕPILANE]');
+  assert.equal(prepare('print("Nimi: Karel Megi")', 'code').text, 'print("Nimi: [ÜLIÕPILANE]")');
   assert.equal(prepare('Nimi:\nKirjeldus').text, 'Nimi:\nKirjeldus');
 });
 test('v2: home paths and hosting usernames have independent counters', () => {
@@ -53,12 +53,12 @@ test('v2: home paths and hosting usernames have independent counters', () => {
   ]) {
     const result = prepare(path);
     assert.ok(!result.text.includes('someone'));
-    assert.ok(result.text.includes('[ПОЛЬЗОВАТЕЛЬ]'));
+    assert.ok(result.text.includes('[KASUTAJA]'));
     assert.equal(result.findings.paths, 1);
   }
   for (const host of ['github.com', 'gitlab.com', 'bitbucket.org']) {
     const r = prepare(`https://${host}/someone/repo`);
-    assert.equal(r.text, `https://${host}/[НИК]/repo`);
+    assert.equal(r.text, `https://${host}/[HÜÜDNIMI]/repo`);
     assert.equal(r.findings.handles, 1);
   }
 });
@@ -75,13 +75,13 @@ test('v2: expressions and f-string expressions stay byte-for-byte unchanged', ()
     assert.equal(prepare(source, 'code', 'Max Tamm').text, source);
   assert.equal(
     prepare('print("Max Tamm") # Max Tamm', 'code', 'Max Tamm').text,
-    'print("[СТУДЕНТ]") # [СТУДЕНТ]',
+    'print("[ÜLIÕPILANE]") # [ÜLIÕPILANE]',
   );
   assert.equal(
     prepare('f"Max {max(a)} TAMM"', 'code', 'Max Tamm').text,
-    'f"[СТУДЕНТ] {max(a)} [СТУДЕНТ]"',
+    'f"[ÜLIÕPILANE] {max(a)} [ÜLIÕPILANE]"',
   );
-  assert.equal(prepare('f"{{Max}} {max(a)}"', 'code', 'Max').text, 'f"{{[СТУДЕНТ]}} {max(a)}"');
+  assert.equal(prepare('f"{{Max}} {max(a)}"', 'code', 'Max').text, 'f"{{[ÜLIÕPILANE]}} {max(a)}"');
 });
 test('v2: quoted hash, escapes, multiline literals and prefixes', () => {
   for (const prefix of ['', 'r', 'b', 'f', 'u', 'rf', 'fr', 'br', 'rb', 'RF'])
@@ -92,11 +92,11 @@ test('v2: quoted hash, escapes, multiline literals and prefixes', () => {
   const source = String.raw`print("# Max \" Max") # Max`;
   assert.equal(
     prepare(source, 'code', 'Max').text,
-    String.raw`print("# [СТУДЕНТ] \" [СТУДЕНТ]") # [СТУДЕНТ]`,
+    String.raw`print("# [ÜLIÕPILANE] \" [ÜLIÕPILANE]") # [ÜLIÕPILANE]`,
   );
   assert.equal(
     prepare('"""Max\nmax\n"""\nmax(a)', 'code', 'Max').text,
-    '"""[СТУДЕНТ]\n[СТУДЕНТ]\n"""\nmax(a)',
+    '"""[ÜLIÕPILANE]\n[ÜLIÕPILANE]\n"""\nmax(a)',
   );
   const seen = [];
   mapPythonText('"# inside" # outside', (text) => {

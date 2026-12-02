@@ -8,7 +8,7 @@ export function Modal({
   busy,
   error,
   wide = false,
-  submit = 'Сохранить',
+  submit = 'Salvesta',
 }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -26,7 +26,7 @@ export function Modal({
     >
       <div className="modal-head">
         <h2 id="dialog-title">{title}</h2>
-        <button className="close" onClick={onClose} disabled={busy} aria-label="Закрыть">
+        <button className="close" onClick={onClose} disabled={busy} aria-label="Sulge">
           <Icon name="close" />
         </button>
       </div>
@@ -45,10 +45,10 @@ export function Modal({
         )}
         <div className="form-actions">
           <button type="button" className="secondary" disabled={busy} onClick={onClose}>
-            Отмена
+            Loobu
           </button>
           <button className="primary" type="submit" disabled={busy}>
-            {busy ? 'Сохранение…' : submit}
+            {busy ? 'Salvestamine…' : submit}
           </button>
         </div>
       </form>

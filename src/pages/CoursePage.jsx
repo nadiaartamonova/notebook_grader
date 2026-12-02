@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '../components/ui/Icon.jsx';
+import { modeLabel, semesterLabel } from '../utils/labels.js';
 import { AssignmentPage } from './AssignmentPage.jsx';
 import { AssignmentsPage } from './AssignmentsPage.jsx';
 import { RulesPage } from './RulesPage.jsx';
@@ -19,23 +20,24 @@ export function CoursePage({
     <>
       <button className="quiet back" onClick={() => navigate(assignment ? course.id : null)}>
         <Icon name="back" />
-        {assignment ? course.name : 'Все курсы'}
+        {assignment ? course.name : 'Kõik kursused'}
       </button>
       <div className="heading">
         <div>
           <h1>{assignment ? assignment.name : course.name}</h1>
           <p>
-            {course.group} · {course.mode} обучение · {course.semester} {course.year}
-            {assignment ? ` · До ${assignment.max} баллов` : ''}
+            {course.group} · {modeLabel(course.mode)} · {semesterLabel(course.semester)}{' '}
+            {course.year}
+            {assignment ? ` · kuni ${assignment.max} punkti` : ''}
           </p>
         </div>
         {assignment ? (
           <div className="heading-tools">
-            <span className="pill">Версия {assignment.version}</span>
+            <span className="pill">Versioon {assignment.version}</span>
             <button
               className="icon-btn"
-              title="Редактировать задание"
-              aria-label="Редактировать задание"
+              title="Muuda ülesannet"
+              aria-label="Muuda ülesannet"
               onClick={() => openModal({ type: 'assignment', assignment })}
             >
               <Icon name="pencil" />
@@ -47,7 +49,7 @@ export function CoursePage({
             onClick={() => openModal({ type: 'course', source: course })}
           >
             <Icon name="copy" />
-            Копировать курс
+            Kopeeri kursus
           </button>
         )}
       </div>
@@ -57,9 +59,9 @@ export function CoursePage({
         <>
           <div className="tabs tabs-row">
             {[
-              ['assignments', 'Задания'],
-              ['rules', 'Правила курса'],
-              ['students', 'Студенты'],
+              ['assignments', 'Ülesanded'],
+              ['rules', 'Kursuse reeglid'],
+              ['students', 'Üliõpilased'],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -76,13 +78,13 @@ export function CoursePage({
                 onClick={() => openModal({ type: 'assignment' })}
               >
                 <Icon name="plus" />
-                Добавить задание
+                Lisa ülesanne
               </button>
             )}
             {route.tab === 'students' && (
               <button className="primary tab-action" onClick={() => openModal({ type: 'student' })}>
                 <Icon name="plus" />
-                Добавить студента
+                Lisa üliõpilane
               </button>
             )}
           </div>

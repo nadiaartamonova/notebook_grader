@@ -34,7 +34,7 @@ export class AuthService {
     const until = this.attempts.get(profileId)?.until || 0;
     if (until > this.clock())
       throw new UserError(
-        `Слишком много неверных попыток. Повторите через ${Math.ceil((until - this.clock()) / 1000)} секунд.`,
+        `Liiga palju valesid katseid. Proovige uuesti ${Math.ceil((until - this.clock()) / 1000)} sekundi pärast.`,
       );
     if (until) this.attempts.delete(profileId);
   }
@@ -50,13 +50,12 @@ export class AuthService {
       const count = (this.attempts.get(profileId)?.count || 0) + 1;
       this.attempts.set(profileId, { count, until: count >= 5 ? this.clock() + 30000 : 0 });
       this.pause(profileId);
-      throw new UserError(recovery ? 'Неверный код восстановления.' : 'Неверный пароль.');
+      throw new UserError(recovery ? 'Vale taastekood.' : 'Vale parool.');
     }
     this.attempts.delete(profileId);
   }
   async perform(command, p) {
-    if (!p || typeof p !== 'object' || Array.isArray(p))
-      throw new UserError('Неверный формат команды.');
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new UserError('Vale käsu vorming.');
     if (command === 'leaveProfile') {
       this.active = null;
       return {};
@@ -64,21 +63,21 @@ export class AuthService {
     const creating = command === 'createProfile';
     const profileId = creating ? randomUUID() : command === 'changePassword' ? p.profileId : p.id;
     if (!creating && (typeof profileId !== 'string' || !this.profiles.find(profileId)))
-      throw new UserError('Профиль не найден.');
+      throw new UserError('Profiili ei leitud.');
     if (command === 'changePassword' && profileId !== this.active)
-      throw new UserError('Войдите в профиль заново.');
+      throw new UserError('Logige profiili uuesti sisse.');
     const record = creating ? null : this.repo.find(profileId);
     if (command === 'selectProfile') {
       this.active = null;
-      if (!record) throw new UserError('Сначала задайте пароль для этого профиля.');
+      if (!record) throw new UserError('Määrake kõigepealt sellele profiilile parool.');
       await this.check(profileId, p.password, record);
       this.active = profileId;
       return {};
     }
     if (command === 'setupPassword' && record)
-      throw new UserError('Пароль уже установлен. Выполните вход.');
+      throw new UserError('Parool on juba määratud. Logige sisse.');
     if (command === 'changePassword' || command === 'recoverProfile') {
-      if (!record) throw new UserError('Сначала задайте пароль для этого профиля.');
+      if (!record) throw new UserError('Määrake kõigepealt sellele profiilile parool.');
       await this.check(
         profileId,
         command === 'changePassword' ? p.currentPassword : p.recoveryCode,
@@ -87,21 +86,21 @@ export class AuthService {
       );
     }
     validateNewPassword(p, this.policy.mode);
-    const name = creating ? text(p.name, 'Имя преподавателя', 100) : null;
+    const name = creating ? text(p.name, 'Õppejõu nimi', 100) : null;
     const code = recoveryCode();
     const [password, recovery] = await Promise.all([hashSecret(p.password), hashSecret(code)]);
     // Асинхронный scrypt завершается до BEGIN: в транзакции остаются только короткие записи SQLite.
     this.connection.transaction(() => {
       if (creating) this.profiles.insert(profileId, name, new Date().toISOString());
       if (command === 'setupPassword' && this.repo.find(profileId))
-        throw new UserError('Пароль уже установлен.');
+        throw new UserError('Parool on juba määratud.');
       if (command === 'changePassword' || command === 'recoverProfile') {
         const current = this.repo.find(profileId);
         if (
           current.password_hash !== record.password_hash ||
           current.recovery_hash !== record.recovery_hash
         )
-          throw new UserError('Данные входа уже изменились. Повторите действие.');
+          throw new UserError('Sisselogimise andmed on juba muutunud. Korrake toimingut.');
       }
       this.repo.save(profileId, password, recovery, parameters, new Date().toISOString());
     });

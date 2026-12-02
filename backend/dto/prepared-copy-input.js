@@ -3,13 +3,13 @@ import { UserError } from '../errors.js';
 // сохранены идентификатор проверки, раздел задания и список ячеек.
 export function parsePreparedCopy(body, requestId) {
   if (typeof body !== 'string' || !body.trim() || Buffer.byteLength(body) > 8 * 1024 * 1024)
-    throw new UserError('Подготовленный текст пуст или превышает 8 МБ.');
+    throw new UserError('Ettevalmistatud tekst on tühi või ületab 8 MB.');
   let parsed;
   try {
     parsed = JSON.parse(body);
   } catch {
     throw new UserError(
-      'Сохраните корректный JSON: проверьте кавычки и запятые после редактирования.',
+      'Salvestage korrektne JSON: kontrollige pärast muutmist jutumärke ja komasid.',
     );
   }
   if (
@@ -18,6 +18,8 @@ export function parsePreparedCopy(body, requestId) {
     !Array.isArray(parsed.cells) ||
     !parsed.assignment
   )
-    throw new UserError('Не удаляйте идентификатор проверки, раздел задания и список ячеек.');
+    throw new UserError(
+      'Ärge kustutage kontrolli identifikaatorit, ülesande osa ega lahtrite loendit.',
+    );
   return parsed;
 }

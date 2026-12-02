@@ -14,14 +14,14 @@ export function saveAssignment(workspace, p) {
       typeof assignmentId !== 'string' ||
       !workspace.repositories.assignments.findInCourse(assignmentId, p.courseId)
     )
-      throw new UserError('Задание не найдено.');
+      throw new UserError('Ülesannet ei leitud.');
     const latest = workspace.repositories.assignments.latestRevisionId(assignmentId);
     if (p.formalChecks === undefined)
       values.formalChecks = createFormalChecksRepository(workspace.connection).settings(latest.id);
     if (p.feedbackLanguage === undefined)
       values.feedbackLanguage = createAiRepository(workspace.connection).language(latest.id);
     if (latest.id !== p.expectedRevision)
-      throw new UserError('Задание уже изменено. Откройте его заново перед сохранением.');
+      throw new UserError('Ülesannet on juba muudetud. Avage see enne salvestamist uuesti.');
   } else {
     assignmentId = id();
     workspace.repositories.assignments.insert(assignmentId, p.courseId, now());
@@ -33,13 +33,13 @@ export function saveAssignment(workspace, p) {
 export function archiveAssignment(workspace, p) {
   workspace.requireCourse(p.profileId, p.courseId);
   if (!workspace.repositories.assignments.findInCourse(p.assignmentId, p.courseId))
-    throw new UserError('Задание не найдено.');
-  if (p.confirmArchive !== true) throw new UserError('Подтвердите архивирование задания.');
+    throw new UserError('Ülesannet ei leitud.');
+  if (p.confirmArchive !== true) throw new UserError('Kinnitage ülesande arhiveerimine.');
   workspace.repositories.assignments.setArchived(p.assignmentId, 1);
 }
 export function restoreAssignment(workspace, p) {
   workspace.requireCourse(p.profileId, p.courseId);
   if (!workspace.repositories.assignments.findInCourse(p.assignmentId, p.courseId))
-    throw new UserError('Задание не найдено.');
+    throw new UserError('Ülesannet ei leitud.');
   workspace.repositories.assignments.setArchived(p.assignmentId, 0);
 }

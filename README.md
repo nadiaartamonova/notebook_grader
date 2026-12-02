@@ -1,109 +1,100 @@
-# Практикум
+# Praktikum
 
-Структура исходного кода и назначение слоёв: [Карта проекта](docs/PROJECT_STRUCTURE.md).
+Kohalik töölauarakendus õppejõule, mis aitab kontrollida üliõpilaste Jupyteri märkmikke (`.ipynb`): töid hallatakse kursuste ja ülesannete kaupa, rakendus teeb formaalsed kontrollid, valmistab ette anonüümitud koopia ja küsib tehisintellektilt (OpenAI) punktide ja tagasiside ettepaneku. Lõpliku hinde paneb alati õppejõud.
 
-Локальное приложение преподавателя. Реализованы профили, курсы, карточки студентов, задания, критерии, версии правил, загрузка ноутбуков, повторные сдачи и подготовка копии для ИИ. Интерфейс — React на JavaScript; рабочая часть — Node.js; хранение — SQLite; оболочка — Electron.
+Kasutajaliides on React (JavaScript), tööosa Node.js, andmed SQLite-is ja kest Electron. Lähtekoodi struktuur ja kihtide ülesanded: [projekti kaart](docs/PROJECT_STRUCTURE.md).
 
-## Рабочая версия и архив
+## Töötav versioon ja arhiiv
 
-**Рабочее приложение:** `src/`, `backend/`, `desktop/`, корневой `index.html`. Данные сохраняются в SQLite, а не в localStorage.
+**Rakendus:** `src/`, `backend/`, `desktop/` ja juurkaustas `index.html`. Andmed salvestatakse SQLite-i, mitte brauseri localStorage-isse.
 
-**Архивный макет** перенесён из `dist/` в `Practice_3/archive/mockup-v0/` и в Git не входит. Он остаётся образцом согласованного дизайна; его данные хранятся только в браузере и не связаны с SQLite. Дальнейшие изменения интерфейса выполняются в `src/`.
+**Arhiivimakett** asub kaustas `Practice_3/archive/mockup-v0/` ega kuulu Giti. See jääb kokkulepitud kujunduse näidiseks; selle andmed on ainult brauseris. Kasutajaliidese muudatused tehakse kaustas `src/`.
 
-**Материалы вне приложения** (в `Practice_3`, не в Git): `documents/`, `literature/`, `testdata/` — исходные учебные материалы и работы для проверки, `archive/`.
+**Rakendusevälised materjalid** (kaustas `Practice_3`, mitte Gitis): `documents/`, `literature/`, `testdata/` (õppematerjalid ja kontrollitavad tööd) ning `archive/`.
 
-Демонстрационные студенты и оценки не переносятся автоматически. Рабочая база изначально пустая.
+Rakenduse andmebaas on alguses tühi; näidisüliõpilasi ja -hindeid automaatselt ei looda.
 
-## Запуск
+## Käivitamine
 
-Для разработки нужен Node.js 24 или новее и npm. Выполнять в папке `Apps3`:
+Arenduseks on vaja Node.js 24 või uuemat ja npm-i. Käsud käivitatakse kaustas `Apps3`:
 
 ```sh
 npm ci
 npm start
 ```
 
-На текущем компьютере зависимости уже установлены. `Start-Practicum.cmd` собирает интерфейс и открывает Electron. Это запуск из исходников, ещё не установочный пакет.
+`Start-Practicum.cmd` ehitab kasutajaliidese ja avab Electroni. See on käivitamine lähtekoodist, mitte veel paigalduspakett.
 
-Просмотр в браузере для разработки:
+Arenduseks brauseris:
 
 ```sh
 npm run build
 npm run preview:local
 ```
 
-Рабочая версия: `http://127.0.0.1:8314`. В Electron обмен идёт через ограниченный IPC-мост без HTTP-сервера. Не редактируйте одну базу одновременно из Electron и браузерного просмотра; основной способ использования — Electron.
+Aadress: `http://127.0.0.1:8314`. Electronis käib suhtlus piiratud IPC-silla kaudu, HTTP-serverit ei ole. Ärge muutke sama andmebaasi korraga Electronis ja brauseris; põhiline kasutusviis on Electron.
 
-## Данные
+## Andmed
 
-- `.local-data/practicum.sqlite3` — база разработки.
-- `.local-data/files/`, `.local-data/staging/` — оригиналы ноутбуков и промежуточные файлы незавершённого импорта.
-- `.test-data/preview/` — отдельная тестовая база при запуске `node scripts/local-preview.js --test-data`.
-- В установленном приложении данные будут в пользовательском каталоге Electron, вне исходников.
+- `.local-data/practicum.sqlite3` — arenduse andmebaas.
+- `.local-data/files/`, `.local-data/staging/` — märkmike originaalid ja pooleli jäänud impordi vahefailid.
+- `.local-data/openai-key.bin` — krüpteeritud OpenAI võti (vt allpool).
+- `.test-data/preview/` — eraldi testandmebaas käsuga `node scripts/local-preview.js --test-data`.
+- Paigaldatud rakenduses on andmed Electroni kasutajakaustas, lähtekoodist eraldi.
 
-Данные и зависимости исключены из Git. SQLite использует внешние ключи, WAL и транзакции. Незавершённое копирование курса откатывается целиком.
+Andmed ja sõltuvused on Gitist välja jäetud. SQLite kasutab võõrvõtmeid, WAL-i ja tehinguid; pooleli jäänud kursuse kopeerimine tühistatakse tervikuna.
 
-## Реализовано
+## Mis on tehtud
 
-- Локальные профили, курсы, фильтры, левое меню дневных и сессионных групп.
-- Независимое копирование правил и заданий без студентов и оценок.
-- Студенты, необязательный учебный номер, поддержка однофамильцев.
-- Задания, критерии, пояснения и дополнительные требования.
-- Баллы с шагом 0,5, проверка значений также в рабочей части.
-- Неизменяемые версии правил, заданий и критериев; защита от устаревших правок.
-- Последовательные миграции с откатом при ошибке. Выпущены миграции № 1–8; существующие данные сохраняются.
-- Вход в профиль по паролю: хранится только хеш scrypt с солью; код восстановления; смена пароля; пауза 30 секунд после 5 неверных попыток; после перезапуска нужен новый вход.
-- Политика паролей: строгая (не меньше 8 символов и хотя бы 1 спецсимвол) в установленной версии, тестовая (от 1 символа) при разработке.
-- Архивирование и восстановление заданий.
-- Оценка работы преподавателем: баллы по критериям с шагом 0,5, комментарии, отзыв, черновик и утверждение; исправление утверждённой оценки — новая версия; копирование отзыва для Moodle.
-- Задел для входа через Google: таблица привязки внешних учётных записей (сам вход не реализован).
-- Карточки студентов с цветом и инициалами; загрузка одного или нескольких .ipynb до 5 МБ каждый.
-- Назначение и смена автора с историей; повторные сдачи с сохранением номеров.
-- Мягкое удаление работ с сохранением оригиналов и истории.
-- Редактирование студентов и исключение из группы без текущих работ.
-- Просмотр исходного текста без исполнения кода; редактируемая копия для ИИ с историей правок.
+- Kohalikud profiilid, kursused, filtrid ja otsing, külgmenüü päeva- ja sessioonõppe rühmadega.
+- Kursuse sõltumatu kopeerimine (reeglid ja ülesanded, ilma üliõpilaste ja hinneteta).
+- Üliõpilased, valikuline matriklinumber, samanimeliste eristamine; üliõpilase muutmine ja rühmast eemaldamine.
+- Ülesanded, kriteeriumid, selgitused ja lisanõuded; punktid sammuga 0,5, kontroll ka tööosas.
+- Reeglite, ülesannete ja kriteeriumide muutumatud versioonid; kaitse aegunud muudatuste eest.
+- Järjestikused migratsioonid (nr 1–9) tagasipööramisega vea korral; olemasolevad andmed säilivad.
+- Profiili parool: salvestatakse ainult soolaga scrypt-räsi; taastekood; parooli muutmine; 30-sekundiline paus pärast 5 valet katset; pärast taaskäivitust tuleb uuesti sisse logida.
+- Paroolipoliitika: range (vähemalt 8 märki ja 1 erimärk) paigaldatud versioonis, testpoliitika (alates 1 märgist) arenduses.
+- Ülesannete arhiveerimine ja taastamine.
+- Ühe või mitme `.ipynb`-faili üleslaadimine (kuni 5 MB); autori määramine ja muutmine koos ajalooga; korduvad esitused koos numbritega; tööde pehme kustutamine (originaal ja ajalugu säilivad).
+- Lähteteksti vaatamine ilma koodi käivitamata; muudetav TI koopia koos redaktsioonide ajalooga.
+- Formaalsed kontrollid (vt allpool).
+- TI kontroll OpenAI kaudu (vt allpool).
+- Õppejõu hindamine: punktid kriteeriumide kaupa, kommentaarid, tagasiside, mustand ja kinnitamine; kinnitatud hinde parandus on uus versioon; TI ettepaneku ülevõtmine kriteeriumi kaupa või korraga; tagasiside kopeerimine Moodle'i jaoks.
+- Ettevalmistus Google'iga sisselogimiseks: väliste kontode sidumise tabel (sisselogimist ennast veel pole).
 
-## Формальные проверки
+## Formaalsed kontrollid
 
-В редакторе задания есть настройки проверок: имя файла по шаблону `Task1_{Имя}.ipynb`, первая markdown-ячейка с заголовком, имя и дата в первых двух ячейках, заголовки задач `##` и их описания, форма ИИ. По умолчанию проверки включены, шаблон пустой (проверка имени файла пропускается), число задач — 1. Ключевые слова формы — `AI kasutamise vorm`; поиск без учёта регистра в последних пяти ячейках. Синтаксис Python явно пропускается.
+Ülesande redaktoris saab kontrolle seadistada: failinimi mallist `Task1_{Nimi}.ipynb`, esimene markdown-lahter pealkirjaga, nimi ja kuupäev kahes esimeses lahtris, ülesannete pealkirjad `##` ja nende kirjeldused, TI kasutamise vorm. Vaikimisi on kontrollid sees, mall on tühi (failinime ei kontrollita) ja ülesannete arv on 1. Vormi märksõnad on `AI kasutamise vorm`; otsitakse viimasest viiest lahtrist tõstutundetult. Pythoni süntaksit praegu ei kontrollita.
 
-У назначенной работы нажмите «Формальные проверки» → «Запустить проверки». Каждый запуск сохраняется отдельно; можно выбрать прежний запуск и открыть исходный текст нужной ячейки. Проверяется оригинал по настройкам версии задания, закреплённой при импорте. Результаты не выставляют оценку. Поиск имени — эвристика отдельной строки с именем и фамилией, не проверка личности; форма проверяется на незаполненные строки из подчёркиваний. Сообщения не содержат цитат с личными данными.
+Töö real vajutage „Kontrollid“ → „Käivita kontrollid“. Iga käivitus salvestatakse eraldi; saab valida varasema käivituse ja avada vajaliku lahtri lähteteksti. Kontrollitakse originaali impordil fikseeritud ülesande versiooni seadetega. Tulemused hinnet ei pane. Nime otsimine on heuristika (eraldi rida ees- ja perekonnanimega), mitte isikutuvastus. Teated ei sisalda isikuandmetega tsitaate.
 
-## Тестовая инфраструктура ИИ
+## TI koopia ja anonüümimine
 
-Реализован шаг 2: ключи критериев C1…Cn, проверка строгого JSON-ответа и сохранение запусков. Команда runAiCheck доступна через IPC только при разработке, с mock-поставщиком. Реальных сетевых вызовов нет; UI проверки ИИ пока не добавлен. Требуется просмотренная копия с ключами; для старой копии откройте «Копия для ИИ» заново, затем проверьте и сохраните новую редакцию с отметкой просмотра. История прежних копий сохраняется.
+TI-le saadetav koopia valmistatakse ette kohapeal: välja jäetakse metaandmed, väljundid, manused ja raw-lahtrid; asendatakse üliõpilase teadaolev nimi ja number, nimeosad failinimest, e-post ja mõned telefonivormingud (näiteks `[ÜLIÕPILANE]`, `[E-POST]`). Nimesid võrreldakse diakriitikute ja suurtähtedeta. Pythoni lahtrites muudetakse ainult kommentaare ja sõnede tekstiosi; muutujad, funktsioonid ja f-sõnede avaldised jäävad alles.
 
-Подробности и список файлов: [задание 6](docs/TASK6_CHANGES.md).
+Anonüümimise 2. versioon tunneb ära ka kokkukirjutatud nimed, ühetähelised trükivead vähemalt 5-täheliste nimeosade puhul, autori allkirjad, kasutajanimed kodukaustade teedes ning GitHubi/GitLabi/Bitbucketi kasutajanimed. Kahtlased kohad jäetakse asendamata ja näidatakse loendis „Kontrollige käsitsi“ koos lahtri numbriga. See on andmete esialgne minimeerimine, mitte anonüümsuse garantii: õppejõud vaatab JSON-i üle, vajadusel parandab ja kinnitab koopia. Ainult kinnitatud koopiat saab TI-le saata. Uued reeglid rakenduvad salvestatud koopiale nupuga „Valmista uuesti ette“ (luuakse uus redaktsioon, ajalugu säilib).
 
-## Текущие ограничения
+## TI kontroll (OpenAI)
 
-Проверка с помощью ИИ, утверждение требований, аналитика, резервное копирование и установочный пакет — следующие этапы. План подключения ИИ: [docs/AI_PLAN.md](docs/AI_PLAN.md).
+**Ühendamine.** Profiili menüü → „TI ühendus“: kleepige OpenAI API võti, valige mudel (vaikimisi `gpt-6.1-sol`) ja rakenduse kuulimiit (vaikimisi 5 USD), vajutage „Kontrolli ühendust“.
 
-Копия для ИИ готовится локально: исключаются метаданные, выводы, вложения и raw-ячейки; заменяются известные имя и номер студента, части имени из названия файла, почта и некоторые форматы телефонов. Имена сравниваются без диакритики и регистра. В Python-ячейках меняются только комментарии и текстовые части строк; переменные, функции и выражения f-строк сохраняются. Если имя не найдено, показывается предупреждение. Обезличивание версии 2 также распознаёт соединённые имена, опечатки на расстоянии 1 для частей имени от 5 букв, подписи автора, имена пользователя в домашних путях и ники GitHub/GitLab/Bitbucket. Короткие опечатки и другие сомнительные фрагменты не заменяются: список «Проверьте вручную» показывает номер ячейки и переход в редактор. Счётчики доступны в результатах подготовки. Это предварительная минимизация данных, а не гарантия анонимности. Преподаватель просматривает и редактирует JSON. Разбор строк — лексический, без Python и без исполнения кода, не полноценный синтаксический анализатор: динамически собранные имена, Unicode-escape-последовательности, неизвестные формы и нестандартный синтаксис могут остаться. Имена в идентификаторах и выражениях намеренно сохраняются. Похожие обычные слова могут попасть в ручную проверку, а нечёткая замена длинных частей имени может ошибиться. Для уже сохранённой копии новые правила применяются кнопкой «Подготовить заново»: создаётся новая редакция, история сохраняется, требуется новый просмотр. Автоматический поиск не охватывает все формы личных данных и изображений в исходном тексте. Копия не используется для запуска кода. Никаких отправок в ИИ пока нет.
+**Kus võtit hoitakse.** Ainult Electroni tööosas, krüpteerituna `safeStorage` kaudu (Windowsis kaitseb seda OS-i kasutajakonto) andmekausta failis `openai-key.bin` (arenduses `.local-data/`, Gitist väljas). Võtit ei kirjutata SQLite-i, logidesse, kasutajaliidesele saadetavatesse vastustesse ega päringute koopiatesse; liideses on näha ainult 4 viimast märki. Brauseris päris TI-d ei ole.
 
-Файл связывается с версией задания на момент импорта. При изменении правил курса сохраните задание заново, чтобы следующие сдачи использовали новые правила. Оригинал хранится неизменным с контрольной суммой SHA-256. Новые импорты сохраняются одной транзакцией базы. При сбое записи базы откатываются; уже сохранённые байты могут остаться на диске без записи в базе. Незавершённые импорты предыдущей версии восстанавливаются после перезапуска; может потребоваться назначить автора заново.
+**Mida saadetakse.** Ainult õppejõu kinnitatud TI koopia: anonüümitud lahtrid, ülesande tekst, reeglid, kriteeriumid võtmetega `C1…Cn`, formaalsete kontrollide tulemused ja juhis `review-v2` (ühine kõigile ülesannetele, `backend/ai/prompts/`). Enne saatmist näidatakse täpset päringut, mudelit ja hinnangulist maksumust; koopia või seadete muutmine nõuab uut kinnitust. Päring saadetakse valikuga `store: false`. Üliõpilase koodi ei käivitata.
 
-Каждое сохранение задания создаёт неизменяемую версию, включая подготовительные правки. Разделение на редактируемый черновик и утверждённую версию запланировано перед проверкой работ. Пока это история редактирования, а не утверждённых критериев.
+**Tulemus.** Punktid kriteeriumide kaupa, märkused koos lahtri viitega, tagasiside, tokenid ja hinnanguline maksumus salvestatakse kontrolli käivitusena; rakendus kontrollib vastust skeemi ja punktivahemike järgi. Hindamisaknas on TI ettepanek õppejõu otsusest eraldi: punktid võetakse üle alles nupuga „Võta üle“ või „Võta kõik üle“.
 
-Оценка ссылается на версию задания, к которой привязана сдача. Новый максимум не применяется к старым оценкам; диапазон проверяется по критериям этой версии, в том числе самой базой (триггер).
+**Kulud.** Hinnad failis `backend/ai/pricing.js` on hinnangulised (seisuga 08.11.2026). Rakenduse kuulimiiti arvestatakse lõpetatud ja ebaõnnestunud käivitused, mille kulu on teada. Peamine kaitse ülekulu vastu on OpenAI ettemakstud saldo ilma automaatse täiendamiseta.
 
-**Пароль и защита данных.** Пароль ограничивает доступ к профилю через приложение, но файл базы на диске не шифруется: человек с доступом к учётной записи Windows может прочитать базу и файлы работ другими программами. Шифрование данных — отдельный будущий этап. Счётчик неверных попыток хранится в памяти и сбрасывается при перезапуске приложения. Без пароля и кода восстановления доступ к профилю через приложение не восстановить.
+## Praegused piirangud
 
-Вход через Google не реализован; подготовлена только таблица привязки (см. docs/ARCHITECTURE.md, раздел «Вход через Google»). ИИ не подключён. Код студента не исполняется. Рабочий интерфейс не публикует WebMCP-инструменты.
+- **Parool ja andmekaitse.** Parool piirab ligipääsu profiilile rakenduse kaudu, kuid andmebaasifail kettal ei ole krüpteeritud: Windowsi kontole ligipääsuga inimene saab andmebaasi ja töid lugeda muude programmidega. Andmete krüpteerimine on eraldi tulevane etapp. Valede katsete loendur on mälus ja nullitakse rakenduse taaskäivitamisel. Ilma parooli ja taastekoodita ei saa profiilile rakenduse kaudu ligipääsu taastada.
+- Google'iga sisselogimist pole; olemas on ainult sidumise tabel (vt docs/ARCHITECTURE.md).
+- Fail seotakse impordi hetke ülesande versiooniga. Kui kursuse reeglid muutuvad, salvestage ülesanne uuesti, et järgmised esitused kasutaksid uusi reegleid. Originaal säilib muutmatuna koos SHA-256 kontrollsummaga.
+- Hinne viitab esitusega seotud ülesande versioonile; uus maksimum vanu hindeid ei muuda.
+- Paigalduspakett, varundamine ja analüütika on järgmised etapid. Andmebaasis on semestri ja õppevormi väärtused ajaloolistel põhjustel venekeelsed; liides näitab neid eesti keeles.
 
-
-## Проверка с помощью ИИ (OpenAI)
-
-**Подключение.** Меню профиля → «Подключение ИИ»: вставить ключ API OpenAI, выбрать модель (по умолчанию `gpt-6.1-sol`) и месячный лимит приложения (по умолчанию 5 USD), нажать «Проверить подключение».
-
-**Где хранится ключ.** Только в рабочей части Electron, зашифрованным через `safeStorage` (на Windows — защита учётной записью ОС) в файле `openai-key.bin` каталога данных (при разработке — `.local-data/`, вне Git). Ключ не записывается в SQLite, журналы, ответы интерфейсу и снимки запросов; в интерфейсе видны только последние 4 символа. В браузерном просмотре настоящий ИИ недоступен.
-
-**Что отправляется.** Только просмотренная преподавателем копия для ИИ: обезличенные ячейки, условие, правила, критерии с ключами `C1…Cn`, результаты формальных проверок, инструкция `review-v2` (общая для всех заданий, `backend/ai/prompts/`). Перед отправкой показываются точный запрос, модель и расчётная стоимость; изменение копии или настроек требует нового подтверждения. Запрос идёт с `store: false` (OpenAI не хранит ответ для последующего доступа через API). Код студента не исполняется.
-
-**Результат.** Баллы по критериям, замечания со ссылкой на ячейку, отзыв, токены и расчётная стоимость сохраняются как запуск проверки; ответ проверяется по схеме и диапазонам баллов приложением. Перенос предложения ИИ в оценку преподавателя — следующий шаг.
-
-**Расходы.** Цены в `backend/ai/pricing.js` — расчётные, на 08.11.2026. В месячный лимит приложения входят завершённые и неуспешные запуски с известным расходом. Основная защита от перерасхода — предоплаченный баланс OpenAI без автопополнения.
-## Проверки и версии
+## Kontrollid ja versioonid
 
 ```sh
 npm test
@@ -112,19 +103,17 @@ npm run build
 npm run test:electron
 ```
 
-Тесты (75) используют отдельные временные базы. Проверяются сохранность при повторном открытии, пароли и вход, оценивание, архив заданий, миграции 1 → 8, включая 7 → 8, независимость копии, защита истории, устаревшие правки, ошибочные баллы, принадлежность профилю, идентификация студентов, откат транзакций и миграций.
+Testid (95) kasutavad eraldi ajutisi andmebaase. Kontrollitakse andmete säilimist korduval avamisel, paroole ja sisselogimist, hindamist, ülesannete arhiivi, migratsioone 1 → 9, kursuse koopia sõltumatust, ajaloo kaitset, aegunud muudatusi, valesid punkte, profiili omandiõigust, anonüümimist, TI vastuse valideerimist (testteenusepakkuja ja OpenAI vastuste imitatsioon) ning tehingute ja migratsioonide tagasipööramist.
 
-Зафиксированы React 19.3.0, React DOM 19.3.0, Vite 8.3.0, Electron 44.3.0. Дерево зависимостей закреплено в `package-lock.json`; воспроизводимая установка — `npm ci`.
+Fikseeritud versioonid: React 19.3.0, React DOM 19.3.0, Vite 8.3.0, Electron 44.3.0. Sõltuvuspuu on lukustatud failis `package-lock.json`; korratav paigaldus käsuga `npm ci`. Electron 44.3.0 sees on kontrollitud Node.js 24.20.0 ja SQLite 3.53.4.
 
-В установленном Electron 44.3.0 проверены Node.js 24.20.0 и SQLite 3.53.4: создание и повторное открытие базы, загрузка интерфейса и вызов через изолированный preload. Прямого доступа `window.require` нет. Совместимость `node:sqlite` нужно повторно проверять при обновлении Electron; API скрыт за слоем хранения.
+## Dokumendid (vene keeles)
 
-## Документы
+- [Arhitektuur](docs/ARCHITECTURE.md)
+- [Andmemudel](docs/DATA_MODEL.md)
+- [Etappide seis](docs/IMPLEMENTATION_STATUS.md)
+- [Projekti kaart](docs/PROJECT_STRUCTURE.md)
+- [Täienduste loend](docs/BACKLOG.md)
+- [TI ühendamise plaan](docs/AI_PLAN.md)
 
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Модель данных](docs/DATA_MODEL.md)
-- [Состояние этапов](docs/IMPLEMENTATION_STATUS.md)
-- [Карта проекта](docs/PROJECT_STRUCTURE.md)
-- [Список доработок](docs/BACKLOG.md)
-- [План подключения ИИ](docs/AI_PLAN.md)
-
-Архитектура описывает также будущие части; фактическое состояние перечислено здесь и в документе состояния этапов.
+Arhitektuuridokument kirjeldab ka tulevasi osi; tegelik seis on kirjas siin ja etappide seisu dokumendis.

@@ -51,7 +51,7 @@ const server = createServer(async (req, res) => {
       for await (const chunk of req) {
         size += chunk.length;
         if (size > 16 * 1024 * 1024) {
-          json(res, 413, { ok: false, error: 'Слишком большой запрос.' });
+          json(res, 413, { ok: false, error: 'Päring on liiga suur.' });
           return;
         }
         chunks.push(chunk);
@@ -64,7 +64,7 @@ const server = createServer(async (req, res) => {
         error:
           error instanceof UserError
             ? error.message
-            : 'Не удалось выполнить действие. Данные не изменены.',
+            : 'Toimingut ei õnnestunud teha. Andmeid ei muudetud.',
       });
     }
     return;
@@ -89,7 +89,7 @@ const server = createServer(async (req, res) => {
     else res.end();
   }
 });
-server.listen(port, '127.0.0.1', () => console.log(`Практикум: ${origin}`));
+server.listen(port, '127.0.0.1', () => console.log(`Praktikum: ${origin}`));
 function stop() {
   server.close(() => {
     store.close();

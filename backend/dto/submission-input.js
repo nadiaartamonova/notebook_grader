@@ -10,12 +10,12 @@ export function validateSubmissionInput(p) {
     /[\\/\x00-\x1f]/.test(p.name) ||
     !p.name.toLowerCase().endsWith('.ipynb')
   )
-    throw new UserError('Выберите файл .ipynb с допустимым именем.');
+    throw new UserError('Valige lubatud nimega .ipynb-fail.');
   if (
     typeof p.base64 !== 'string' ||
     p.base64.length > Math.ceil(MAX_NOTEBOOK_BYTES / 3) * 4 ||
     p.base64.length % 4 !== 0 ||
     !/^[A-Za-z0-9+/]*={0,2}$/.test(p.base64)
   )
-    throw new UserError('Файл слишком большой или передан некорректно.');
+    throw new UserError('Fail on liiga suur või edastati valesti.');
 }

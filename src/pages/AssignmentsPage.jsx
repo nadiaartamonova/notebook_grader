@@ -34,7 +34,7 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
           checked={showArchive}
           onChange={(e) => setShowArchive(e.target.checked)}
         />
-        Показать архив
+        Näita arhiivi
       </label>
       {error && (
         <p role="alert" className="error">
@@ -43,8 +43,8 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
       )}
       {confirm && (
         <ConfirmDialog
-          title="Архивировать задание?"
-          confirm="Подтвердить архивирование"
+          title="Arhiveerida ülesanne?"
+          confirm="Kinnita arhiveerimine"
           busy={busy}
           onCancel={() => setConfirm(null)}
           onConfirm={() => change(confirm, true)}
@@ -52,7 +52,7 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
           <p>
             <strong>{confirm.name}</strong>
           </p>
-          <p className="muted">Задание скроется из списка. Работы и история сохранятся.</p>
+          <p className="muted">Ülesanne peidetakse loendist. Tööd ja ajalugu säilivad.</p>
         </ConfirmDialog>
       )}
       {assignments.length ? (
@@ -60,7 +60,7 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
           <div className="assignment" key={a.id}>
             <button
               className="assignment-open"
-              aria-label="Открыть задание"
+              aria-label="Ava ülesanne"
               title={a.name}
               onClick={() => navigate(course.id, a.id)}
             >
@@ -68,23 +68,19 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
               <span className="assignment-main">
                 <h3>{a.name}</h3>
                 <p>
-                  До {String(a.max).replace('.', ',')} баллов · {a.works.length}{' '}
-                  {a.works.length === 1
-                    ? 'работа'
-                    : a.works.length >= 2 && a.works.length <= 4
-                      ? 'работы'
-                      : 'работ'}
+                  Kuni {String(a.max).replace('.', ',')} punkti · {a.works.length}{' '}
+                  {a.works.length === 1 ? 'töö' : 'tööd'}
                 </p>
               </span>
               <span className="open-label">
-                Открыть <Icon name="arrow" />
+                Ava <Icon name="arrow" />
               </span>
             </button>
             <button
               className="icon-btn"
               disabled={busy}
-              title={a.archived ? 'Восстановить из архива' : 'Архивировать'}
-              aria-label={a.archived ? 'Восстановить' : 'Архивировать'}
+              title={a.archived ? 'Taasta arhiivist' : 'Arhiveeri'}
+              aria-label={a.archived ? 'Taasta' : 'Arhiveeri'}
               onClick={() => (a.archived ? change(a, false) : setConfirm(a))}
             >
               <Icon name={a.archived ? 'restore' : 'archive'} />
@@ -93,7 +89,7 @@ export function AssignmentsPage({ course, openModal, navigate, profileId, onRefr
         ))
       ) : (
         <div className="empty">
-          <h3>{showArchive ? 'Архив пуст' : 'Нет активных заданий'}</h3>
+          <h3>{showArchive ? 'Arhiiv on tühi' : 'Aktiivseid ülesandeid pole'}</h3>
         </div>
       )}
     </section>

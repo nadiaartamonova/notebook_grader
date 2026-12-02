@@ -9,14 +9,14 @@ export function addStudent(workspace, p) {
   const { name, number } = studentInput(p);
   let student = number ? workspace.repositories.students.findByNumber(p.profileId, number) : null;
   if (student && student.name !== name)
-    throw new UserError('Этот учебный номер уже принадлежит студенту с другим именем.');
+    throw new UserError('See matriklinumber kuulub juba teise nimega üliõpilasele.');
   if (!student) {
     student = { id: id() };
     workspace.repositories.students.insert(student.id, p.profileId, name, number, now());
   }
   const existing = workspace.repositories.students.findEnrollmentId(p.courseId, student.id);
   if (workspace.repositories.students.findEnrollment(p.courseId, student.id))
-    throw new UserError('Студент уже добавлен в эту группу.');
+    throw new UserError('Üliõpilane on sellesse rühma juba lisatud.');
   if (existing) workspace.repositories.students.setEnrollmentActive(existing.id, 1);
   else workspace.repositories.students.enroll(id(), p.courseId, student.id);
 }
@@ -28,7 +28,7 @@ function requireEnrolledStudent(workspace, p) {
     workspace.repositories.students.findOwned(p.studentId, p.profileId);
   const enrollment =
     student && workspace.repositories.students.findEnrollment(p.courseId, p.studentId);
-  if (!enrollment) throw new UserError('Студент не найден в текущей группе.');
+  if (!enrollment) throw new UserError('Üliõpilast ei leitud praegusest rühmast.');
   return { student, enrollment };
 }
 export function editStudent(workspace, p) {
@@ -36,15 +36,15 @@ export function editStudent(workspace, p) {
   const { name, number } = studentInput(p);
   const duplicate = number && workspace.repositories.students.findByNumber(p.profileId, number);
   if (duplicate && duplicate.id !== p.studentId)
-    throw new UserError('Этот учебный номер уже принадлежит другому студенту.');
+    throw new UserError('See matriklinumber kuulub juba teisele üliõpilasele.');
   workspace.repositories.students.update(p.studentId, name, number);
 }
 export function excludeStudent(workspace, p) {
   const { enrollment } = requireEnrolledStudent(workspace, p);
-  requireConfirmation(p.confirmExclude, 'Подтвердите исключение студента из группы.');
+  requireConfirmation(p.confirmExclude, 'Kinnitage üliõpilase rühmast eemaldamine.');
   if (workspace.repositories.students.hasCurrentWork(enrollment.id))
     throw new UserError(
-      'У студента есть работы в этом курсе. Сначала переназначьте или удалите их.',
+      'Üliõpilasel on selles kursuses töid. Määrake need kõigepealt ümber või kustutage.',
     );
   workspace.repositories.students.setEnrollmentActive(enrollment.id, 0);
 }

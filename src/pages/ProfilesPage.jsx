@@ -9,7 +9,7 @@ export function ProfilesPage({ data, busy, mutate, navigate, openModal, error })
         <section className="login-form">
           <div className="login-box">
             <Brand large />
-            {!data.profiles.length && <h1>Создайте первый профиль</h1>}
+            {!data.profiles.length && <h1>Looge esimene profiil</h1>}
 
             {data.profiles.map((p) => (
               <button
@@ -21,15 +21,15 @@ export function ProfilesPage({ data, busy, mutate, navigate, openModal, error })
                 <span className="avatar">{initials(p.name)}</span>
                 <span className="label">
                   <strong>{p.name}</strong>
-                  {p.needsPassword ? <small>Установите пароль</small> : null}
+                  {p.needsPassword ? <small>Määrake parool</small> : null}
                 </span>
                 <Icon name="arrow" />
               </button>
             ))}
             <button
               className="profile-add"
-              aria-label="Новый профиль"
-              title="Новый профиль"
+              aria-label="Uus profiil"
+              title="Uus profiil"
               onClick={() => openModal({ type: 'profile' })}
             >
               <Icon name="plus" />

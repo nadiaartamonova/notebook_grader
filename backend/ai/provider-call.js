@@ -6,11 +6,11 @@ export async function callProvider(
   { timeoutMs = 1000, signal, sleep = (ms, signal) => delay(ms, undefined, { signal }) } = {},
 ) {
   const controller = new AbortController();
-  const abort = () => controller.abort(new UserError('Проверка отменена.'));
+  const abort = () => controller.abort(new UserError('Kontroll tühistati.'));
   if (signal?.aborted) abort();
   else signal?.addEventListener('abort', abort, { once: true });
   const timer = setTimeout(
-    () => controller.abort(new UserError('Истекло время ожидания ответа ИИ.')),
+    () => controller.abort(new UserError('TI vastuse ooteaeg sai läbi.')),
     timeoutMs,
   );
   let rejectAbort;
@@ -36,8 +36,8 @@ export async function callProvider(
               if (error instanceof UserError) throw error;
               throw new UserError(
                 error.status === 429
-                  ? 'Поставщик ограничил частоту запросов (429).'
-                  : 'Ошибка тестового поставщика.',
+                  ? 'Teenusepakkuja piiras päringute sagedust (429).'
+                  : 'Testteenusepakkuja viga.',
               );
             }
             await sleep(100 * (attempt + 1), controller.signal);

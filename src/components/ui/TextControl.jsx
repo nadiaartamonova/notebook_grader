@@ -52,13 +52,13 @@ export function TextControl({
       />
       {limited && (
         <small id={id} className="character-count">
-          {value === undefined ? length : String(value).length} / {maxLength} символов
+          {value === undefined ? length : String(value).length} / {maxLength} märki
         </small>
       )}
       {overflow > 0 && (
         <small id={`${id}-warning`} className="text-limit-warning" role="alert">
-          Вставленный текст не поместился: превышение на {overflow} символов. Лимит поля —{' '}
-          {maxLength}. Проверьте сохранённый текст.
+          Kleebitud tekst ei mahtunud: ületus {overflow} märki. Välja piirang on {maxLength}.
+          Kontrollige salvestatud teksti.
         </small>
       )}
     </>

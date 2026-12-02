@@ -33,28 +33,28 @@ export function AiSettings({ profileId, onSaved, onDone }) {
     }
   }
   if (!data)
-    return message ? <p className="error">{message.text}</p> : <p className="muted">Загрузка…</p>;
+    return message ? <p className="error">{message.text}</p> : <p className="muted">Laadimine…</p>;
   const custom = !data.models.includes(model);
   return (
     <div className="ai-settings">
       {!data.available && (
         <p className="inline-note">
-          Настоящий OpenAI работает только в приложении. В браузере — тестовый поставщик.
+          Päris OpenAI töötab ainult rakenduses. Brauseris kasutatakse testteenusepakkujat.
         </p>
       )}
       <section className="settings-block">
-        <h3>Ключ OpenAI</h3>
+        <h3>OpenAI võti</h3>
         <p className={`key-state ${data.hasKey ? 'ok' : ''}`}>
           <Icon name={data.hasKey ? 'check' : 'minus'} />
-          {data.hasKey ? `Ключ сохранён · …${data.last4}` : 'Ключ не сохранён'}
+          {data.hasKey ? `Võti salvestatud · …${data.last4}` : 'Võtit pole salvestatud'}
         </p>
         {data.storageError && <p className="error">{data.storageError}</p>}
         <div className="inline-form">
           <input
             type="password"
             autoComplete="off"
-            aria-label="Ключ OpenAI"
-            placeholder={data.hasKey ? 'Вставьте новый ключ, чтобы заменить' : 'sk-…'}
+            aria-label="OpenAI võti"
+            placeholder={data.hasKey ? 'Asendamiseks kleepige uus võti' : 'sk-…'}
             value={key}
             disabled={busy || !data.available}
             onChange={(e) => setKey(e.target.value)}
@@ -66,14 +66,14 @@ export function AiSettings({ profileId, onSaved, onDone }) {
               perform(async () => {
                 try {
                   accept(await command('saveAiKey', { ...p, key }));
-                  setMessage({ text: 'Ключ сохранён.' });
+                  setMessage({ text: 'Võti salvestatud.' });
                 } finally {
                   setKey('');
                 }
               })
             }
           >
-            Сохранить
+            Salvesta
           </button>
         </div>
         <div className="row-actions">
@@ -86,7 +86,7 @@ export function AiSettings({ profileId, onSaved, onDone }) {
               )
             }
           >
-            Проверить подключение
+            Kontrolli ühendust
           </button>
           {data.hasKey && (
             <button
@@ -96,11 +96,11 @@ export function AiSettings({ profileId, onSaved, onDone }) {
                 perform(async () => {
                   accept(await command('deleteAiKey', p));
                   setKey('');
-                  setMessage({ text: 'Ключ удалён.' });
+                  setMessage({ text: 'Võti kustutatud.' });
                 })
               }
             >
-              Удалить ключ
+              Kustuta võti
             </button>
           )}
         </div>
@@ -111,10 +111,10 @@ export function AiSettings({ profileId, onSaved, onDone }) {
         )}
       </section>
       <section className="settings-block">
-        <h3>Модель и расходы</h3>
+        <h3>Mudel ja kulud</h3>
         <div className="form-row">
           <label>
-            Модель
+            Mudel
             <select
               value={custom ? 'other' : model}
               onChange={(e) => setModel(e.target.value === 'other' ? '' : e.target.value)}
@@ -123,11 +123,11 @@ export function AiSettings({ profileId, onSaved, onDone }) {
               {data.models.map((m) => (
                 <option key={m}>{m}</option>
               ))}
-              <option value="other">Другая…</option>
+              <option value="other">Muu…</option>
             </select>
           </label>
           <label>
-            Лимит в месяц, USD
+            Kuulimiit, USD
             <input
               type="number"
               min="0"
@@ -140,19 +140,19 @@ export function AiSettings({ profileId, onSaved, onDone }) {
         </div>
         {custom && (
           <label>
-            Название модели
+            Mudeli nimi
             <input value={model} onChange={(e) => setModel(e.target.value)} maxLength={100} />
           </label>
         )}
         <p className="hint">
-          Потрачено в этом месяце: ${data.spent.toFixed(2)} из $
-          {Number(data.monthlyLimit).toFixed(2)} (расчётно, цены на {data.priceDate}).
+          Sel kuul kulutatud: ${data.spent.toFixed(2)} / ${Number(data.monthlyLimit).toFixed(2)}{' '}
+          (hinnanguline, hinnad seisuga {data.priceDate}).
         </p>
       </section>
       <div className="form-actions">
         {onDone && (
           <button className="secondary" disabled={busy} onClick={() => onDone()}>
-            Закрыть
+            Sulge
           </button>
         )}
         <button
@@ -161,12 +161,12 @@ export function AiSettings({ profileId, onSaved, onDone }) {
           onClick={() =>
             perform(async () => {
               accept(await command('saveAiSettings', { ...p, model, monthlyLimit: Number(limit) }));
-              if (onDone) onDone('Настройки ИИ сохранены');
-              else setMessage({ text: 'Настройки сохранены.' });
+              if (onDone) onDone('TI seaded salvestatud');
+              else setMessage({ text: 'Seaded salvestatud.' });
             })
           }
         >
-          Сохранить настройки
+          Salvesta seaded
         </button>
       </div>
     </div>

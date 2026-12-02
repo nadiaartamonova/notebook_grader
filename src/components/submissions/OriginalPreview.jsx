@@ -4,13 +4,13 @@ export function OriginalPreview({ view }) {
     <>
       <p>{view.result.file}</p>
       <p className="hint">
-        Код не запускается. Выводы и вложения не отображаются; разметка показана текстом.
+        Koodi ei käivitata. Väljundeid ja manuseid ei kuvata; märgistus on näidatud tekstina.
       </p>
       {view.result.cells.map((c) => (
         <div key={c.number}>
           <h3>
-            Ячейка {c.number} ·{' '}
-            {c.type === 'code' ? 'код' : c.type === 'markdown' ? 'текст' : 'необработанный текст'}
+            Lahter {c.number} ·{' '}
+            {c.type === 'code' ? 'kood' : c.type === 'markdown' ? 'tekst' : 'töötlemata tekst'}
           </h3>
           <pre className="source-text">{c.source}</pre>
         </div>

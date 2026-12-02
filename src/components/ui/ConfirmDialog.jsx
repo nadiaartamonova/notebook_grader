@@ -4,7 +4,7 @@ import { WorkDialog } from './WorkDialog.jsx';
 export function ConfirmDialog({
   title,
   children,
-  confirm = 'Подтвердить',
+  confirm = 'Kinnita',
   danger = false,
   busy = false,
   error = '',
@@ -21,10 +21,10 @@ export function ConfirmDialog({
       )}
       <div className="form-actions">
         <button className="secondary" disabled={busy} onClick={onCancel}>
-          Отмена
+          Loobu
         </button>
         <button className={danger ? 'danger' : 'primary'} disabled={busy} onClick={onConfirm}>
-          {busy ? 'Подождите…' : confirm}
+          {busy ? 'Oodake…' : confirm}
         </button>
       </div>
     </WorkDialog>

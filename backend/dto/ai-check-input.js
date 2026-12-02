@@ -13,6 +13,6 @@ export function validateAiCheckInput(p) {
     !scenarios.includes(p.scenario ?? 'valid')
   )
     throw new UserError(
-      'Укажите работу текущего курса и тестового поставщика mock с известным сценарием.',
+      'Määrake praeguse kursuse töö ja teadaoleva stsenaariumiga testteenusepakkuja mock.',
     );
 }

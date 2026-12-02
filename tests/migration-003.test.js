@@ -151,7 +151,7 @@ for (const schemaVersion of [1, 2, 3, 4, 6, 7, 8])
       assert.equal(store.dispatch('getPreparedCopy', p), null);
       assert.equal(
         store.dispatch('getSubmissionHistory', p).copies[0].invalidReason,
-        'Автор работы изменён',
+        'Töö autor muudetud',
       );
       assert.deepEqual(readFileSync(join(directory, 'files', 'legacy.ipynb')), bytes);
       assert.throws(() => store.run('DELETE FROM submission_versions'), /Immutable/);

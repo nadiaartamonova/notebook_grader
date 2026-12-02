@@ -6,15 +6,15 @@ import { Field } from '../ui/Field.jsx';
 export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, policy, openModal }) {
   if (modal.type === 'recoveryCode')
     return (
-      <WorkDialog title="Сохраните код восстановления" busy={false} close={onClose}>
+      <WorkDialog title="Salvestage taastekood" busy={false} close={onClose}>
         <p>
-          Код показывается один раз. Сохраните его отдельно: без пароля и этого кода доступ к
-          профилю через приложение не восстановить.
+          Koodi näidatakse ainult üks kord. Hoidke see eraldi alles: ilma parooli ja selle koodita
+          ei saa profiilile rakenduse kaudu ligipääsu taastada.
         </p>
         <code className="recovery-code">{modal.code}</code>
-        <p>Прежний код восстановления больше не действует.</p>
+        <p>Varasem taastekood enam ei kehti.</p>
         <button className="primary" onClick={onClose}>
-          Я сохранил код
+          Salvestasin koodi
         </button>
       </WorkDialog>
     );
@@ -30,11 +30,11 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
             : 'selectProfile';
   const newPassword = mode !== 'selectProfile';
   const titles = {
-    createProfile: 'Новый профиль',
-    selectProfile: 'Вход',
-    setupPassword: 'Установите пароль',
-    changePassword: 'Смена пароля',
-    recoverProfile: 'Восстановление доступа',
+    createProfile: 'Uus profiil',
+    selectProfile: 'Sisselogimine',
+    setupPassword: 'Määrake parool',
+    changePassword: 'Parooli muutmine',
+    recoverProfile: 'Ligipääsu taastamine',
   };
   return (
     <Modal
@@ -43,27 +43,27 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
       busy={busy}
       error={error}
       onClose={onClose}
-      submit={mode === 'selectProfile' ? 'Войти' : 'Сохранить'}
+      submit={mode === 'selectProfile' ? 'Logi sisse' : 'Salvesta'}
       onSubmit={(form) =>
         mutate(
           mode,
           { ...Object.fromEntries(form), id: modal.profile?.id },
-          mode === 'selectProfile' ? 'Вход выполнен' : 'Пароль сохранён',
+          mode === 'selectProfile' ? 'Sisse logitud' : 'Parool salvestatud',
           () => navigate(),
         )
       }
     >
       {mode === 'createProfile' ? (
-        <Field label="Имя преподавателя" name="name" maxLength={100} required />
+        <Field label="Õppejõu nimi" name="name" maxLength={100} required />
       ) : (
         <p className="auth-name">{modal.profile?.name}</p>
       )}
       {mode === 'setupPassword' && (
-        <p>В этом профиле ещё нет пароля. Задайте его для первого входа.</p>
+        <p>Sellel profiilil pole veel parooli. Määrake see esimeseks sisselogimiseks.</p>
       )}
       {mode === 'changePassword' && (
         <Field
-          label="Текущий пароль"
+          label="Praegune parool"
           type="password"
           name="currentPassword"
           autoComplete="current-password"
@@ -71,10 +71,10 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
         />
       )}
       {mode === 'recoverProfile' && (
-        <Field label="Код восстановления" name="recoveryCode" autoComplete="off" required />
+        <Field label="Taastekood" name="recoveryCode" autoComplete="off" required />
       )}
       <Field
-        label={newPassword ? 'Новый пароль' : 'Пароль'}
+        label={newPassword ? 'Uus parool' : 'Parool'}
         type="password"
         name="password"
         autoComplete={newPassword ? 'new-password' : 'current-password'}
@@ -83,7 +83,7 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
       {newPassword && (
         <>
           <Field
-            label="Повторите пароль"
+            label="Korrake parooli"
             type="password"
             name="passwordRepeat"
             autoComplete="new-password"
@@ -91,8 +91,8 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
           />
           <p className="hint">
             {policy.mode === 'test'
-              ? 'Режим разработки: пароль от 1 символа.'
-              : 'Не меньше 8 символов и хотя бы один спецсимвол (не буква и не цифра).'}
+              ? 'Arendusrežiim: parool alates 1 märgist.'
+              : 'Vähemalt 8 märki ja vähemalt üks erimärk (mitte täht ega number).'}
           </p>
         </>
       )}
@@ -102,7 +102,7 @@ export function AuthDialog({ modal, busy, error, onClose, mutate, navigate, poli
           className="forgot-link"
           onClick={() => openModal({ type: 'recover', profile: modal.profile })}
         >
-          Забыли пароль?
+          Unustasid parooli?
         </button>
       )}
     </Modal>

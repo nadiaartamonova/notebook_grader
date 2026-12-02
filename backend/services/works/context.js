@@ -11,7 +11,7 @@ export function requireAssignment(store, p) {
   const assignment =
     typeof p.assignmentId === 'string' &&
     store.repositories.assignments.findInCourse(p.assignmentId, p.courseId);
-  if (!assignment) throw new UserError('Задание не найдено в текущем курсе.');
+  if (!assignment) throw new UserError('Ülesannet ei leitud praegusest kursusest.');
   return assignment;
 }
 
@@ -19,7 +19,7 @@ export function requireStudent(store, p) {
   const enrollment =
     typeof p.studentId === 'string' &&
     store.repositories.students.findEnrollment(p.courseId, p.studentId);
-  if (!enrollment) throw new UserError('Выберите студента текущей группы.');
+  if (!enrollment) throw new UserError('Valige praeguse rühma üliõpilane.');
   return enrollment;
 }
 
@@ -28,7 +28,7 @@ export function requireImport(store, p) {
   const item =
     typeof p.importId === 'string' &&
     store.repositories.submissions.findImport(p.importId, p.assignmentId);
-  if (!item) throw new UserError('Работа не найдена в этом задании.');
+  if (!item) throw new UserError('Tööd ei leitud selles ülesandes.');
   return item;
 }
 
@@ -38,8 +38,9 @@ export function requireAuthoredWork(store, p) {
   const item =
     typeof p.importId === 'string' &&
     store.repositories.submissions.findImport(p.importId, p.assignmentId);
-  if (!item || item.status !== 'ready') throw new UserError('Работа не найдена или недоступна.');
+  if (!item || item.status !== 'ready')
+    throw new UserError('Tööd ei leitud või see pole kättesaadav.');
   const author = store.repositories.submissions.currentAuthor(item.id);
-  if (!author) throw new UserError('Сначала назначьте автора работы.');
+  if (!author) throw new UserError('Määrake kõigepealt töö autor.');
   return { item, author };
 }

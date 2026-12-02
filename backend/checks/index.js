@@ -4,9 +4,9 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Проверки читают только source. Выводы, метаданные и код не исполняются.
 export function filenameCheck(notebook, settings) {
   if (!settings.filenamePattern)
-    return [result('filename', 'skipped', 'Шаблон имени файла не задан.')];
+    return [result('filename', 'skipped', 'Failinime mall pole määratud.')];
   const pattern = settings.filenamePattern
-    .split('{Имя}')
+    .split(/\{(?:Nimi|Имя)\}/u)
     .map(escape)
     .join('(?:\\p{Script=Latin}\\p{M}*)+');
   const valid = new RegExp('^' + pattern + '$', 'u').test(
@@ -17,8 +17,8 @@ export function filenameCheck(notebook, settings) {
       'filename',
       valid ? 'passed' : 'failed',
       valid
-        ? 'Имя файла соответствует шаблону.'
-        : `Имя файла не по шаблону «${settings.filenamePattern}».`,
+        ? 'Failinimi vastab mallile.'
+        : `Failinimi ei vasta mallile «${settings.filenamePattern}».`,
     ),
   ];
 }
@@ -30,8 +30,8 @@ export function firstCellCheck(notebook) {
       'firstCell',
       valid ? 'passed' : 'failed',
       valid
-        ? 'Первая ячейка содержит заголовок.'
-        : 'В начале нет заголовка: первая ячейка должна быть текстом (markdown) вида «# Название», а сейчас там код или текст без «#».',
+        ? 'Esimene lahter sisaldab pealkirja.'
+        : 'Alguses pole pealkirja: esimene lahter peab olema tekst (markdown) kujul «# Pealkiri», praegu on seal kood või tekst ilma «#»-ta.',
       c ? 1 : null,
     ),
   ];
@@ -74,14 +74,14 @@ export function identityCheck(notebook) {
       'identity',
       name >= 0 ? 'passed' : 'failed',
       name >= 0
-        ? 'В начале найдена строка, похожая на имя.'
-        : 'В начале ноутбука не найдено имя автора (отдельной строкой в первых двух ячейках).',
+        ? 'Alguses leiti nimesarnane rida.'
+        : 'Märkmiku algusest ei leitud autori nime (eraldi real kahes esimeses lahtris).',
       name >= 0 ? name + 1 : null,
     ),
     result(
       'identity',
       date >= 0 ? 'passed' : 'failed',
-      date >= 0 ? 'В начале найдена дата.' : 'В начале ноутбука нет даты (например, 04.03.2026).',
+      date >= 0 ? 'Alguses leiti kuupäev.' : 'Märkmiku alguses pole kuupäeva (näiteks 04.03.2026).',
       date >= 0 ? date + 1 : null,
     ),
   ];
@@ -103,13 +103,13 @@ export function tasksCheck(notebook, settings) {
     result(
       'tasks',
       sections.length >= settings.taskCount ? 'passed' : 'failed',
-      `Заголовков задач: ${sections.length}; требуется не меньше ${settings.taskCount}.`,
+      `Ülesannete pealkirju: ${sections.length}; nõutav vähemalt ${settings.taskCount}.`,
     ),
     ...sections.map((s) =>
       result(
         'tasks',
         s.description ? 'passed' : 'failed',
-        s.description ? 'После заголовка есть описание.' : 'Под заголовком задачи нет описания.',
+        s.description ? 'Pealkirja all on kirjeldus.' : 'Ülesande pealkirja all pole kirjeldust.',
         s.cell,
       ),
     ),
@@ -126,16 +126,16 @@ export function aiFormCheck(notebook, settings) {
   );
   if (index < 0)
     return [
-      result('aiForm', 'failed', 'Формы нет; если ИИ не использовался, преподаватель решает сам.'),
+      result('aiForm', 'failed', 'Vormi pole; kui TI-d ei kasutatud, otsustab õppejõud ise.'),
     ];
-  const results = [result('aiForm', 'passed', 'Форма об использовании ИИ найдена.', index + 1)];
+  const results = [result('aiForm', 'passed', 'TI kasutamise vorm leiti.', index + 1)];
   let question = '',
     answer = false,
     blanks = false,
     cellNumber = index + 1;
   const flush = () => {
     if (question && blanks && !answer)
-      results.push(result('aiForm', 'failed', `Не заполнен пункт ${question}.`, cellNumber));
+      results.push(result('aiForm', 'failed', `Täitmata punkt ${question}.`, cellNumber));
   };
   for (let i = index; i < notebook.cells.length; i++) {
     if (notebook.cells[i].cell_type !== 'markdown') continue;
@@ -160,13 +160,11 @@ export function aiFormCheck(notebook, settings) {
   }
   flush();
   if (results.length === 1)
-    results.push(
-      result('aiForm', 'passed', 'Незаполненных строк из подчёркиваний не найдено.', index + 1),
-    );
+    results.push(result('aiForm', 'passed', 'Täitmata alakriipsuridu ei leitud.', index + 1));
   return results;
 }
 export function syntaxCheck() {
-  return [result('syntax', 'skipped', 'Синтаксис Python: не проверяется.')];
+  return [result('syntax', 'skipped', 'Pythoni süntaks: ei kontrollita.')];
 }
 export function runChecks(notebook, settings) {
   const checks = {
@@ -180,6 +178,6 @@ export function runChecks(notebook, settings) {
   return Object.entries(checks).flatMap(([key, fn]) =>
     settings.enabled[key]
       ? fn(notebook, settings)
-      : [result(key, 'skipped', 'Проверка выключена в задании.')],
+      : [result(key, 'skipped', 'Kontroll on ülesandes välja lülitatud.')],
   );
 }

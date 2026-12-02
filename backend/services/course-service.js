@@ -25,9 +25,9 @@ export function copyCourse(workspace, p) {
 
 export function saveRules(workspace, p) {
   workspace.requireCourse(p.profileId, p.courseId);
-  const content = text(p.content, 'Правила курса', 100000, true);
+  const content = text(p.content, 'Kursuse reeglid', 100000, true);
   if (workspace.latestRules(p.courseId).id !== p.expectedRevision)
-    throw new UserError('Правила уже изменены. Откройте их заново перед сохранением.');
+    throw new UserError('Reegleid on juba muudetud. Avage need enne salvestamist uuesti.');
   if (content !== workspace.latestRules(p.courseId).content)
     workspace.addRules(p.courseId, content);
 }

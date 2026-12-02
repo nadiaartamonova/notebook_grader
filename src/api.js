@@ -6,7 +6,7 @@ export async function command(name, payload = {}) {
     if (!sessionToken) {
       const session = await fetch('/api/session', { cache: 'no-store' });
       if (!session.ok)
-        throw new Error('Локальное приложение недоступно. Запустите его и повторите попытку.');
+        throw new Error('Kohalik rakendus pole kättesaadav. Käivitage see ja proovige uuesti.');
       sessionToken = (await session.json()).token;
     }
     const response = await fetch('/api/command', {
@@ -14,9 +14,9 @@ export async function command(name, payload = {}) {
       headers: { 'Content-Type': 'application/json', 'X-Practicum-Token': sessionToken },
       body: JSON.stringify({ command: name, payload }),
     });
-    if (!response.ok) throw new Error('Нет связи с локальным приложением. Повторите попытку.');
+    if (!response.ok) throw new Error('Ühendus kohaliku rakendusega puudub. Proovige uuesti.');
     result = await response.json();
   }
-  if (!result.ok) throw new Error(result.error || 'Не удалось выполнить действие.');
+  if (!result.ok) throw new Error(result.error || 'Toimingut ei õnnestunud teha.');
   return result.data;
 }

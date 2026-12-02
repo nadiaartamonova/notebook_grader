@@ -2,32 +2,32 @@ import React from 'react';
 export function WorkHistory({ history }) {
   return (
     <>
-      <h3>История авторов</h3>
-      {!history.authors.length && <p>Автор ещё не назначался.</p>}
+      <h3>Autorite ajalugu</h3>
+      {!history.authors.length && <p>Autorit pole veel määratud.</p>}
       <ol>
         {history.authors.map((event) => (
           <li key={event.id}>
-            <strong>{event.name}</strong> {event.number && `(${event.number})`} · сдача №{' '}
+            <strong>{event.name}</strong> {event.number && `(${event.number})`} · esitus nr{' '}
             {event.version}
-            {event.current ? ' · Текущее назначение' : ' · Прежнее назначение'}
+            {event.current ? ' · Praegune määramine' : ' · Varasem määramine'}
             <p>
-              {new Date(event.createdAt).toLocaleString('ru-RU')} · преподаватель: {event.changedBy}
+              {new Date(event.createdAt).toLocaleString('et-EE')} · õppejõud: {event.changedBy}
             </p>
           </li>
         ))}
       </ol>
       <p className="hint">
-        Номера прежних и удалённых сдач сохраняются в истории и не используются повторно.
+        Varasemate ja kustutatud esituste numbrid jäävad ajalukku ega lähe uuesti kasutusse.
       </p>
-      <h3>История копий для ИИ</h3>
-      {!history.copies.length && <p>Копия ещё не создавалась.</p>}
+      <h3>TI koopiate ajalugu</h3>
+      {!history.copies.length && <p>Koopiat pole veel loodud.</p>}
       <ul>
         {history.copies.map((copy) => (
           <li key={copy.id}>
-            Редакция {copy.revision} · {copy.name} ·{' '}
-            {new Date(copy.createdAt).toLocaleString('ru-RU')}
+            Redaktsioon {copy.revision} · {copy.name} ·{' '}
+            {new Date(copy.createdAt).toLocaleString('et-EE')}
             {copy.invalidReason && (
-              <strong className="history-invalid">Недействительна: {copy.invalidReason}</strong>
+              <strong className="history-invalid">Kehtetu: {copy.invalidReason}</strong>
             )}
           </li>
         ))}

@@ -2,11 +2,11 @@ import { UserError } from '../errors.js';
 import { text } from './validation.js';
 export function reviewInput(p, criteria) {
   if (!['draft', 'approved'].includes(p.status) || !Array.isArray(p.scores))
-    throw new UserError('Проверьте состояние и баллы оценки.');
+    throw new UserError('Kontrollige hinde olekut ja punkte.');
   const seen = new Set();
   for (const score of p.scores) {
     if (!score || seen.has(score.criterionId) || !criteria.some((c) => c.id === score.criterionId))
-      throw new UserError('Неверный или повторяющийся критерий.');
+      throw new UserError('Vale või korduv kriteerium.');
     seen.add(score.criterionId);
   }
   const scores = criteria.map((criterion) => {
@@ -14,19 +14,19 @@ export function reviewInput(p, criteria) {
     const empty =
       score?.points == null || (typeof score.points === 'string' && !score.points.trim());
     if (empty && p.status === 'approved')
-      throw new UserError('Для утверждения заполните баллы по всем критериям.');
+      throw new UserError('Kinnitamiseks täitke kõigi kriteeriumide punktid.');
     if (!empty && !['string', 'number'].includes(typeof score.points))
-      throw new UserError('Баллы должны быть числом с шагом 0,5.');
+      throw new UserError('Punktid peavad olema arv sammuga 0,5.');
     const units = empty ? null : Number(score.points) * 2;
     if (!empty && (!Number.isInteger(units) || units < 0 || units > criterion.half_points))
       throw new UserError(
-        `Критерий «${criterion.name}»: балл от 0 до ${criterion.half_points / 2}, шаг 0,5.`,
+        `Kriteerium «${criterion.name}»: punktid 0 kuni ${criterion.half_points / 2}, samm 0,5.`,
       );
     return {
       criterionId: criterion.id,
       halfPoints: units,
-      comment: text(score?.comment ?? '', 'Комментарий', 10000, true),
+      comment: text(score?.comment ?? '', 'Kommentaar', 10000, true),
     };
   });
-  return { status: p.status, feedback: text(p.feedback ?? '', 'Отзыв', 50000, true), scores };
+  return { status: p.status, feedback: text(p.feedback ?? '', 'Tagasiside', 50000, true), scores };
 }

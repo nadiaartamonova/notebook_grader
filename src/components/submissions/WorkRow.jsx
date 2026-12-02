@@ -8,33 +8,33 @@ const color = (id) => `hsl(${[...id].reduce((sum, c) => sum + c.charCodeAt(0), 0
 // Шаги работы по порядку. Каждый шаг — кнопка, открывающая нужное окно; цвет показывает состояние.
 function steps(w) {
   const copy = !w.preparedId
-    ? { tone: 'todo', label: 'Копия', hint: 'Копия для ИИ ещё не подготовлена' }
+    ? { tone: 'todo', label: 'Koopia', hint: 'TI koopia pole veel ette valmistatud' }
     : !w.reviewed
-      ? { tone: 'warn', label: 'Копия', hint: 'Копию нужно просмотреть и отметить' }
+      ? { tone: 'warn', label: 'Koopia', hint: 'Koopia tuleb üle vaadata ja märkida' }
       : !w.aiReady
-        ? { tone: 'warn', label: 'Копия', hint: 'Старая копия: подготовьте её заново' }
-        : { tone: 'done', label: 'Копия', hint: 'Копия просмотрена' };
+        ? { tone: 'warn', label: 'Koopia', hint: 'Vana koopia: valmistage see uuesti ette' }
+        : { tone: 'done', label: 'Koopia', hint: 'Koopia üle vaadatud' };
   const checks = !w.formal
-    ? { tone: 'todo', label: 'Проверки', hint: 'Формальные проверки не запускались' }
+    ? { tone: 'todo', label: 'Kontrollid', hint: 'Formaalseid kontrolle pole käivitatud' }
     : w.formal.failed
       ? {
           tone: 'bad',
-          label: `Проверки · ${w.formal.failed}`,
-          hint: `Не пройдено: ${w.formal.failed}`,
+          label: `Kontrollid · ${w.formal.failed}`,
+          hint: `Läbimata: ${w.formal.failed}`,
         }
-      : { tone: 'done', label: 'Проверки', hint: 'Все формальные проверки пройдены' };
+      : { tone: 'done', label: 'Kontrollid', hint: 'Kõik formaalsed kontrollid läbitud' };
   const ai =
     w.aiScore !== null
-      ? { tone: 'done', label: 'ИИ', hint: 'Проверка ИИ завершена' }
+      ? { tone: 'done', label: 'TI', hint: 'TI kontroll lõpetatud' }
       : w.aiStatus === 'failed' || w.aiStatus === 'interrupted'
-        ? { tone: 'bad', label: 'ИИ', hint: 'Последняя проверка ИИ не удалась' }
-        : { tone: 'todo', label: 'ИИ', hint: 'Проверка ИИ не запускалась' };
+        ? { tone: 'bad', label: 'TI', hint: 'Viimane TI kontroll ebaõnnestus' }
+        : { tone: 'todo', label: 'TI', hint: 'TI kontrolli pole käivitatud' };
   const review =
     w.reviewStatus === 'approved'
-      ? { tone: 'done', label: 'Оценка', hint: 'Оценка утверждена' }
+      ? { tone: 'done', label: 'Hinne', hint: 'Hinne kinnitatud' }
       : w.reviewStatus === 'draft'
-        ? { tone: 'warn', label: 'Черновик', hint: 'Черновик оценки' }
-        : { tone: 'todo', label: 'Оценка', hint: 'Не оценена' };
+        ? { tone: 'warn', label: 'Mustand', hint: 'Hinde mustand' }
+        : { tone: 'todo', label: 'Hinne', hint: 'Hindamata' };
   return [
     ['copy', copy],
     ['checks', checks],
@@ -48,15 +48,15 @@ function next(w) {
   if (!w.preparedId || !w.reviewed || !w.aiReady)
     return {
       step: 'copy',
-      label: !w.preparedId ? 'Создать копию' : !w.reviewed ? 'Открыть копию' : 'Обновить копию',
+      label: !w.preparedId ? 'Loo koopia' : !w.reviewed ? 'Ava koopia' : 'Uuenda koopiat',
       icon: 'file',
     };
-  if (w.aiScore === null) return { step: 'ai', label: 'Проверить с ИИ', icon: 'spark' };
+  if (w.aiScore === null) return { step: 'ai', label: 'Kontrolli TI-ga', icon: 'spark' };
   if (w.reviewStatus === 'approved')
-    return { step: 'review', label: 'Оценка', icon: 'star', quiet: true };
+    return { step: 'review', label: 'Hinne', icon: 'star', quiet: true };
   return {
     step: 'review',
-    label: w.reviewStatus === 'draft' ? 'Продолжить оценку' : 'Оценить',
+    label: w.reviewStatus === 'draft' ? 'Jätka hindamist' : 'Hinda',
     icon: 'star',
   };
 }
@@ -84,13 +84,13 @@ export function WorkRow({
           {w.studentId ? initials(w.studentName) : <Icon name="user" />}
         </span>
         <div>
-          <strong>{w.studentName || 'Автор не назначен'}</strong>
+          <strong>{w.studentName || 'Autor määramata'}</strong>
           <small title={w.file}>
             {w.file}
-            {w.version ? ` · сдача № ${w.version}` : ''}
+            {w.version ? ` · esitus nr ${w.version}` : ''}
           </small>
           <small>
-            {new Date(w.createdAt).toLocaleString('ru-RU', {
+            {new Date(w.createdAt).toLocaleString('et-EE', {
               dateStyle: 'short',
               timeStyle: 'short',
             })}
@@ -100,9 +100,7 @@ export function WorkRow({
 
       <div className="work-steps">
         {w.error && <p className="error">{w.error}</p>}
-        {w.status === 'pending' && (
-          <p className="error">Импорт прерван. Перезапустите приложение.</p>
-        )}
+        {w.status === 'pending' && <p className="error">Import katkes. Taaskäivitage rakendus.</p>}
         {w.studentId && ready ? (
           steps(w).map(([key, s], i) => (
             <React.Fragment key={key}>
@@ -128,11 +126,11 @@ export function WorkRow({
             </React.Fragment>
           ))
         ) : !w.studentId && ready ? (
-          <span className="no-author-note">Назначьте автора, чтобы продолжить</span>
+          <span className="no-author-note">Jätkamiseks määrake autor</span>
         ) : null}
       </div>
 
-      <div className="work-score" aria-label="Баллы">
+      <div className="work-score" aria-label="Punktid">
         {w.studentId && (w.teacherScore ?? w.draftScore ?? w.aiScore) !== null ? (
           <>
             <b
@@ -150,11 +148,11 @@ export function WorkRow({
             <small>
               {w.reviewStatus === 'approved'
                 ? w.aiScore !== null
-                  ? `ИИ: ${fmt(w.aiScore)}`
-                  : 'утверждено'
+                  ? `TI: ${fmt(w.aiScore)}`
+                  : 'kinnitatud'
                 : w.reviewStatus === 'draft'
-                  ? 'черновик'
-                  : 'оценка ИИ'}
+                  ? 'mustand'
+                  : 'TI hinnang'}
             </small>
           </>
         ) : null}
@@ -163,7 +161,7 @@ export function WorkRow({
         {!w.studentId ? (
           <button className="primary" disabled={busy || !ready} onClick={() => onAssign(w)}>
             <Icon name="user" />
-            Назначить автора
+            Määra autor
           </button>
         ) : (
           action && (
@@ -180,8 +178,8 @@ export function WorkRow({
         <div className="icon-actions">
           <button
             className="icon-btn"
-            title="Исходный текст"
-            aria-label="Исходный текст"
+            title="Lähtetekst"
+            aria-label="Lähtetekst"
             disabled={busy || !ready}
             onClick={() => onOriginal(w)}
           >
@@ -189,8 +187,8 @@ export function WorkRow({
           </button>
           <button
             className="icon-btn"
-            title="История работы"
-            aria-label="История работы"
+            title="Töö ajalugu"
+            aria-label="Töö ajalugu"
             disabled={busy}
             onClick={() => onHistory(w)}
           >
@@ -199,8 +197,8 @@ export function WorkRow({
           {w.studentId && (
             <button
               className="icon-btn"
-              title="Изменить автора"
-              aria-label="Изменить автора"
+              title="Muuda autorit"
+              aria-label="Muuda autorit"
               disabled={busy || !ready}
               onClick={() => onChangeAuthor(w)}
             >
@@ -209,8 +207,8 @@ export function WorkRow({
           )}
           <button
             className="icon-btn icon-danger"
-            title="Удалить работу"
-            aria-label="Удалить работу"
+            title="Kustuta töö"
+            aria-label="Kustuta töö"
             disabled={busy}
             onClick={() => onDelete(w)}
           >

@@ -15,15 +15,16 @@ export class FileRepository {
     renameSync(join(this.directory, 'staging', key), join(this.directory, 'files', key));
   }
   readOriginal(item) {
-    if (item.status !== 'ready') throw new UserError('Импорт не завершён: оригинал недоступен.');
+    if (item.status !== 'ready')
+      throw new UserError('Import pole lõpetatud: originaal pole kättesaadav.');
     let bytes;
     try {
       bytes = readFileSync(join(this.directory, 'files', item.storage_key));
     } catch {
-      throw new UserError('Оригинал не найден на диске. Загрузите исходный файл заново.');
+      throw new UserError('Originaali ei leitud kettalt. Laadige lähtefail uuesti üles.');
     }
     if (this.hash(bytes) !== item.sha256)
-      throw new UserError('Оригинал изменился на диске. Подготовка копии остановлена.');
+      throw new UserError('Originaal on kettal muutunud. Koopia ettevalmistamine peatati.');
     return bytes;
   }
   recover(item) {

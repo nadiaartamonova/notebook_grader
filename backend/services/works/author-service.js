@@ -8,22 +8,23 @@ export function assignAuthor(store, p, changing = false) {
   const item = requireImport(store, p),
     enrollment = requireStudent(store, p);
   const repo = store.repositories.submissions;
-  if (item.status !== 'ready') throw new UserError('Сначала необходимо завершить импорт файла.');
+  if (item.status !== 'ready') throw new UserError('Kõigepealt tuleb faili import lõpetada.');
   const previous = repo.currentAuthor(item.id);
   if (changing) {
     validateAuthorChange(p);
     if (!previous || previous.id !== p.expectedAuthorEventId)
-      throw new UserError('Автор уже изменён. Откройте работу заново.');
+      throw new UserError('Autor on juba muudetud. Avage töö uuesti.');
     if (previous.student_id === p.studentId)
-      throw new UserError('Этот студент уже назначен автором.');
-  } else if (previous) throw new UserError('Автор уже назначен. Используйте «Изменить автора».');
+      throw new UserError('See üliõpilane on juba autoriks määratud.');
+  } else if (previous)
+    throw new UserError('Autor on juba määratud. Kasutage nuppu „Muuda autorit“.');
   let submission = repo.findSubmission(p.assignmentId, enrollment.id);
   // Номер сдачи продолжает историю, а подтверждение нужно только при действующей работе студента.
   const previousCount = submission ? repo.countVersions(submission.id).n : 0;
   if (repo.countCurrentWorks(p.assignmentId, enrollment.id))
     requireConfirmation(
       p.confirmNewVersion,
-      'У студента уже есть работа по этому заданию. Подтвердите сохранение новой версии.',
+      'Üliõpilasel on selle ülesande kohta juba töö. Kinnitage uue versiooni salvestamine.',
     );
   if (!submission) {
     submission = { id: newId() };
@@ -44,7 +45,7 @@ export function assignAuthor(store, p, changing = false) {
     profileId: p.profileId,
     createdAt,
   });
-  if (previous) repo.invalidateCopies(item.id, 'Автор работы изменён', createdAt);
+  if (previous) repo.invalidateCopies(item.id, 'Töö autor muudetud', createdAt);
   return store.snapshot();
 }
 
@@ -54,8 +55,8 @@ export function changeAuthor(store, p) {
 
 export function deleteWork(store, p) {
   const item = requireImport(store, p);
-  requireConfirmation(p.confirmDelete, 'Подтвердите удаление работы.');
+  requireConfirmation(p.confirmDelete, 'Kinnitage töö kustutamine.');
   store.repositories.submissions.deleteWork(item.id, p.profileId, nowIso());
-  store.repositories.submissions.invalidateCopies(item.id, 'Работа удалена', nowIso());
+  store.repositories.submissions.invalidateCopies(item.id, 'Töö kustutatud', nowIso());
   return store.snapshot();
 }

@@ -83,7 +83,7 @@ test('keyed reviewed copy builds a private snapshot, pins criteria and persists 
     JSON.parse(copy.body).assignment.criteria.map((c) => c.key),
     ['C1', 'C2'],
   );
-  await assert.rejects(s.dispatch('runAiCheck', p), /просмотрено/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /üle vaadatud/);
   const reviewed = review();
   s.dispatch('runFormalChecks', p);
   // Более поздняя непросмотренная редакция не подменяет просмотренную.
@@ -166,10 +166,10 @@ test('retry limit, transient success, timeout and AbortSignal', async () => {
   const c = new AbortController(),
     pending = callProvider(createMockProvider('timeout'), request, { signal: c.signal });
   c.abort();
-  await assert.rejects(pending, /отменена/);
+  await assert.rejects(pending, /tühistati/);
   const already = new AbortController();
   already.abort();
-  await assert.rejects(callProvider(provider, request, { signal: already.signal }), /отменена/);
+  await assert.rejects(callProvider(provider, request, { signal: already.signal }), /tühistati/);
 });
 test('strict response rejects wrong types, extra fields, duplicates and unknown references', () => {
   const criteria = [{ key: 'C1', points: 2 }],
@@ -216,7 +216,7 @@ test('legacy copy stays unchanged, regeneration creates keys; edited keys are re
     );
     s.repositories.submissions.linkCopy('legacy', version.authorEventId);
   });
-  await assert.rejects(s.dispatch('runAiCheck', p), /ключей/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /võtmeid/);
   const fresh = s.dispatch('prepareSubmission', p);
   assert.notEqual(fresh.id, 'legacy');
   assert.equal(repo.keys(fresh.id).length, 2);
@@ -232,7 +232,7 @@ test('legacy copy stays unchanged, regeneration creates keys; edited keys are re
     body: JSON.stringify(modified),
     reviewed: true,
   });
-  await assert.rejects(s.dispatch('runAiCheck', p), /Ключи/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /võtmed/);
 });
 test('restart interrupts queued and running records and keeps completed results', async (t) => {
   const f = await fixture(t);
@@ -271,7 +271,7 @@ test('access boundaries, development gate and atomic persistence failure', async
   ])
     await assert.rejects(s.dispatch('runAiCheck', { ...p, ...override }));
   s.service.aiDevelopment = false;
-  await assert.rejects(s.dispatch('runAiCheck', p), /разработке/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /arenduse/);
   s.service.aiDevelopment = true;
   s.db.exec(
     "CREATE TRIGGER fail_ai_score BEFORE INSERT ON check_scores WHEN NEW.half_points=4 BEGIN SELECT RAISE(ABORT,'test failure'); END;",
@@ -279,7 +279,7 @@ test('access boundaries, development gate and atomic persistence failure', async
   assert.equal((await s.dispatch('runAiCheck', p)).status, 'failed');
   assert.equal(s.get('SELECT COUNT(*) n FROM check_scores').n, 0);
   s.dispatch('deleteSubmission', { ...p, confirmDelete: true });
-  await assert.rejects(s.dispatch('runAiCheck', p), /недоступна/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /pole kättesaadav/);
 });
 test('cancelled running check fails and changed author cannot receive old scores', async (t) => {
   const { s, p, review } = await fixture(t);
@@ -305,7 +305,7 @@ test('cancelled running check fails and changed author cannot receive old scores
   });
   assert.equal((await check).status, 'failed');
   assert.equal(s.get('SELECT COUNT(*) n FROM check_scores').n, 0);
-  await assert.rejects(s.dispatch('runAiCheck', p), /просмотрено/);
+  await assert.rejects(s.dispatch('runAiCheck', p), /üle vaadatud/);
 });
 test('feedback language survives assignment edits and course copy', async (t) => {
   const { s, p, assignment, values } = await fixture(t);

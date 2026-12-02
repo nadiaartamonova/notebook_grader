@@ -65,7 +65,7 @@ test('work moved to another student no longer counts as the first student existi
   // Номер сдачи продолжает историю и не используется повторно.
   assert.equal(robertWork.version, 2);
   // Повторная сдача при действующей работе по-прежнему требует подтверждения.
-  assert.throws(() => upload('Task1_RobertKask_v2.ipynb', robert), /новой версии/);
+  assert.throws(() => upload('Task1_RobertKask_v2.ipynb', robert), /uue versiooni/);
   upload('Task1_RobertKask_v2.ipynb', robert, { confirmNewVersion: true });
 });
 
@@ -84,8 +84,9 @@ test('assigning an unassigned work asks for confirmation only when the student h
   upload('b.ipynb', robert);
   const unassigned = works().find((w) => w.file === 'a.ipynb');
   assert.throws(
-    () => s.dispatch('assignSubmission', { ...p, importId: unassigned.importId, studentId: robert }),
-    /новой версии/,
+    () =>
+      s.dispatch('assignSubmission', { ...p, importId: unassigned.importId, studentId: robert }),
+    /uue versiooni/,
   );
   s.dispatch('assignSubmission', { ...p, importId: unassigned.importId, studentId: kaarel });
 });

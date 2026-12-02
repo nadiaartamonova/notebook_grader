@@ -1,31 +1,32 @@
 import React from 'react';
 import { Field } from '../ui/Field.jsx';
+import { MODES, SEMESTERS } from '../../utils/labels.js';
 export function CourseForm({ source }) {
   return (
     <>
       {source && (
         <p className="modal-desc">
-          Правила и задания будут скопированы. Студенты, работы и оценки не переносятся.
+          Reeglid ja ülesanded kopeeritakse. Üliõpilasi, töid ja hindeid üle ei viida.
         </p>
       )}
       <Field
-        label="Название дисциплины"
+        label="Õppeaine nimi"
         name="name"
         defaultValue={source?.name || ''}
         required
         maxLength={100}
       />
       <Field
-        label="Группа и курс"
+        label="Rühm ja kursus"
         name="group"
-        defaultValue={source ? `${source.group} — копия` : ''}
-        placeholder="Например: ПЛП · 1 курс"
+        defaultValue={source ? `${source.group} — koopia` : ''}
+        placeholder="Näiteks: RIT · 1. kursus"
         required
         maxLength={100}
       />
       <div className="form-row">
         <Field
-          label="Год"
+          label="Aasta"
           name="year"
           type="number"
           defaultValue={source?.year || new Date().getFullYear()}
@@ -34,18 +35,24 @@ export function CourseForm({ source }) {
           required
         />
         <label>
-          Семестр
+          Semester
           <select name="semester" defaultValue={source?.semester || 'Весна'}>
-            <option>Весна</option>
-            <option>Осень</option>
+            {SEMESTERS.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
           </select>
         </label>
       </div>
       <label>
-        Форма обучения
+        Õppevorm
         <select name="mode" defaultValue={source?.mode || 'Дневное'}>
-          <option>Дневное</option>
-          <option>Сессионное</option>
+          {MODES.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
         </select>
       </label>
     </>

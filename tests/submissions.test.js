@@ -94,7 +94,7 @@ test('exact original bytes persist; resubmission requires confirmation and creat
     first = f.import();
   const row = f.store.get('SELECT * FROM imports WHERE id=?', first.importId);
   assert.deepEqual(readFileSync(join(f.directory, 'files', row.storage_key)), notebook);
-  assert.throws(() => f.import(), /Подтвердите/);
+  assert.throws(() => f.import(), /Kinnitage/);
   const second = f.import({ confirmNewVersion: true });
   assert.equal(second.version, 2);
   assert.notEqual(first.versionId, second.versionId);
@@ -114,12 +114,12 @@ test('invalid imports do not block valid ones and unassigned work can be assigne
   assert.equal(work.version, null);
   assert.throws(
     () => f.store.dispatch('prepareSubmission', { ...f.p, importId: work.importId }),
-    /назначьте/,
+    /[Mm]äärake/,
   );
   f.store.dispatch('assignSubmission', { ...f.p, importId: work.importId });
   assert.throws(
     () => f.store.dispatch('assignSubmission', { ...f.p, importId: work.importId }),
-    /уже назначен/,
+    /juba (autoriks )?määratud/,
   );
 });
 test('prepared copy excludes identities and notebook side channels; pins requirements; edits are versioned', async (t) => {
@@ -151,7 +151,7 @@ test('prepared copy excludes identities and notebook side channels; pins require
   assert.equal(updated.reviewed, 1);
   assert.throws(
     () => f.store.dispatch('savePreparedCopy', { ...p, expectedId: copy.id, body: copy.body }),
-    /уже изменена/,
+    /juba muudetud/,
   );
   assert.equal(f.store.dispatch('prepareSubmission', p).id, updated.id);
   assert.equal(f.store.get('SELECT body FROM prepared_copies WHERE id=?', copy.id).body, copy.body);
@@ -161,10 +161,10 @@ test('prepared copy excludes identities and notebook side channels; pins require
     passwordRepeat: 'test',
     ...{ name: 'Другой' },
   });
-  assert.throws(() => f.store.dispatch('readSubmission', p), /Профиль изменился/);
+  assert.throws(() => f.store.dispatch('readSubmission', p), /Profiil on muutunud/);
   assert.throws(
     () => f.store.dispatch('getPreparedCopy', { ...p, profileId: f.store.active() }),
-    /Курс не найден/,
+    /Kursust ei leitud/,
   );
 });
 test('interrupted imports recover bytes from staging; missing bytes are explicitly marked as errors', async (t) => {
@@ -191,7 +191,7 @@ test('changed original is rejected and a large valid notebook imports without re
   writeFileSync(join(f.directory, 'files', row.storage_key), 'changed');
   assert.throws(
     () => f.store.dispatch('prepareSubmission', { ...f.p, importId: work.importId }),
-    /изменился/,
+    /muutu/,
   );
   const bytes = Buffer.from(
     JSON.stringify({

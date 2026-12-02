@@ -15,37 +15,37 @@ export function AssignmentEditor({ assignment }) {
   return (
     <>
       <Field
-        label="Название задания"
+        label="Ülesande nimi"
         name="name"
         defaultValue={assignment?.name || ''}
         required
         maxLength={120}
       />
       <label>
-        Условие задания
+        Ülesande tekst
         <TextControl
           as="textarea"
           name="description"
           defaultValue={assignment?.description || ''}
           maxLength={100000}
-          placeholder="Что должен сделать студент?"
+          placeholder="Mida peab üliõpilane tegema?"
         />
       </label>
       <FormalChecksFields initial={assignment?.formalChecks} />
-      <h3>Критерии оценивания</h3>
-      <p className="hint">Максимальная оценка складывается из баллов по критериям.</p>
+      <h3>Hindamiskriteeriumid</h3>
+      <p className="hint">Maksimaalne hinne on kriteeriumide punktide summa.</p>
       {criteria.map((row) => (
         <div className="criterion-row" key={row.id}>
           <div className="criterion-fields">
             <Field
-              label="Критерий"
+              label="Kriteerium"
               value={row.name}
               onChange={(e) => update(row.id, 'name', e.target.value)}
               required
               maxLength={150}
             />
             <Field
-              label="Баллы"
+              label="Punktid"
               type="number"
               value={row.points}
               onChange={(e) => update(row.id, 'points', e.target.value)}
@@ -56,13 +56,13 @@ export function AssignmentEditor({ assignment }) {
             />
           </div>
           <label>
-            За что начислять или снижать баллы
+            Mille eest punkte anda või vähendada
             <TextControl
               as="textarea"
               value={row.description}
               onChange={(e) => update(row.id, 'description', e.target.value)}
               maxLength={10000}
-              placeholder="Опишите полное и частичное выполнение критерия."
+              placeholder="Kirjeldage kriteeriumi täielikku ja osalist täitmist."
             />
           </label>
           <button
@@ -70,7 +70,7 @@ export function AssignmentEditor({ assignment }) {
             type="button"
             onClick={() => setCriteria((rows) => rows.filter((r) => r.id !== row.id))}
           >
-            Удалить критерий
+            Kustuta kriteerium
           </button>
         </div>
       ))}
@@ -91,13 +91,13 @@ export function AssignmentEditor({ assignment }) {
         }
       >
         <Icon name="plus" />
-        Добавить критерий
+        Lisa kriteerium
       </button>
       <p className="total">
-        Максимальный балл: {criteria.reduce((sum, row) => sum + Number(row.points || 0), 0)}
+        Maksimaalne punktisumma: {criteria.reduce((sum, row) => sum + Number(row.points || 0), 0)}
       </p>
       <label>
-        Дополнительные требования
+        Lisanõuded
         <TextControl
           as="textarea"
           name="additional"
@@ -105,10 +105,10 @@ export function AssignmentEditor({ assignment }) {
           maxLength={50000}
         />
       </label>
-      <p className="hint">Чтобы требование влияло на оценку, добавьте его в критерии с баллами.</p>
+      <p className="hint">Et nõue mõjutaks hinnet, lisage see punktidega kriteeriumidesse.</p>
       {assignment && (
         <p className="hint">
-          Изменения сохранятся новой версией. Предыдущая версия останется в базе.
+          Muudatused salvestatakse uue versioonina. Eelmine versioon jääb andmebaasi alles.
         </p>
       )}
     </>

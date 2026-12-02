@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Field } from '../ui/Field.jsx';
 const labels = {
-  filename: 'Имя файла',
-  firstCell: 'Первая ячейка — заголовок',
-  identity: 'Имя и дата в начале',
-  tasks: 'Заголовки и описания задач',
-  aiForm: 'Форма об использовании ИИ',
-  syntax: 'Синтаксис Python (пока пропускается)',
+  filename: 'Failinimi',
+  firstCell: 'Esimene lahter — pealkiri',
+  identity: 'Nimi ja kuupäev alguses',
+  tasks: 'Ülesannete pealkirjad ja kirjeldused',
+  aiForm: 'TI kasutamise vorm',
+  syntax: 'Pythoni süntaks (praegu vahele jäetud)',
 };
 export function FormalChecksFields({ initial }) {
   const [settings, setSettings] = useState(
@@ -21,7 +21,7 @@ export function FormalChecksFields({ initial }) {
   const update = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   return (
     <fieldset>
-      <legend>Формальные проверки</legend>
+      <legend>Formaalsed kontrollid</legend>
       {Object.entries(labels).map(([key, label]) => (
         <label key={key}>
           <input
@@ -33,18 +33,18 @@ export function FormalChecksFields({ initial }) {
         </label>
       ))}
       <Field
-        label="Шаблон имени файла"
+        label="Failinime mall"
         value={settings.filenamePattern}
         maxLength={250}
-        placeholder="Task1_{Имя}.ipynb"
+        placeholder="Task1_{Nimi}.ipynb"
         onChange={(e) => update('filenamePattern', e.target.value)}
       />
       <p className="hint">
-        {'{Имя}'} — латинские буквы, включая диакритику, без пробелов. Пустой шаблон пропускает
-        проверку имени файла.
+        {'{Имя}'} — ladina tähed, k.a diakriitikud, ilma tühikuteta. Tühja malli korral failinime ei
+        kontrollita.
       </p>
       <Field
-        label="Ожидаемое число задач"
+        label="Oodatav ülesannete arv"
         type="number"
         min="1"
         max="1000"
@@ -54,15 +54,15 @@ export function FormalChecksFields({ initial }) {
         onChange={(e) => update('taskCount', Number(e.target.value))}
       />
       <Field
-        label="Ключевые слова формы ИИ"
+        label="TI vormi märksõnad"
         required
         maxLength={250}
         value={settings.aiKeywords}
         onChange={(e) => update('aiKeywords', e.target.value)}
       />
       <p className="hint">
-        Форма ищется в последних пяти ячейках. Имя определяется по отдельной строке в первых двух
-        ячейках; совпадение с карточкой автора не проверяется.
+        Vormi otsitakse viimasest viiest lahtrist. Nimi leitakse eraldi realt kahes esimeses
+        lahtris; vastavust autori kaardiga ei kontrollita.
       </p>
       <input type="hidden" name="formalChecks" value={JSON.stringify(settings)} />
     </fieldset>

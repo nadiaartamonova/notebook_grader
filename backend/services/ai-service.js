@@ -18,18 +18,18 @@ function context(w, p) {
 function build(w, p, repo) {
   const { item, author } = context(w, p),
     copy = repo.reviewed(author.id);
-  if (!copy) throw new UserError('Сначала сохраните копию с отметкой «просмотрено».');
+  if (!copy) throw new UserError('Salvestage kõigepealt koopia märkega „üle vaadatud“.');
   const criteria = repo.keys(copy.id);
   if (!criteria.length)
     throw new UserError(
-      'В старой копии нет ключей критериев. Подготовьте новую копию и отметьте её просмотренной.',
+      'Vanas koopias pole kriteeriumide võtmeid. Valmistage ette uus koopia ja märkige see ülevaadatuks.',
     );
   const parsed = JSON.parse(copy.body);
   if (
     !Array.isArray(parsed.assignment?.criteria) ||
     parsed.assignment.criteria.length !== criteria.length
   )
-    throw new UserError('Критерии копии изменены. Подготовьте новую копию.');
+    throw new UserError('Koopia kriteeriumid on muutunud. Valmistage ette uus koopia.');
   const mapped = parsed.assignment.criteria.map((c, i) => {
     if (
       c.key !== criteria[i].key ||
@@ -37,7 +37,9 @@ function build(w, p, repo) {
       typeof c.name !== 'string' ||
       typeof c.description !== 'string'
     )
-      throw new UserError('Ключи или максимумы критериев копии изменены. Подготовьте новую копию.');
+      throw new UserError(
+        'Koopia kriteeriumide võtmed või maksimumid on muutunud. Valmistage ette uus koopia.',
+      );
     return { key: c.key, name: c.name, description: c.description, points: c.points };
   });
   const numbers = new Set();
@@ -53,10 +55,10 @@ function build(w, p, repo) {
         typeof c.source !== 'string',
     )
   )
-    throw new UserError('Неверные ячейки в просмотренной копии.');
+    throw new UserError('Ülevaadatud koopias on valed lahtrid.');
   for (const field of ['title', 'description', 'additional', 'rules'])
     if (typeof parsed.assignment[field] !== 'string')
-      throw new UserError('Неверный раздел задания в копии.');
+      throw new UserError('Koopias on vale ülesande osa.');
   // Собираем только разрешённые поля просмотренной копии, не добавляем исходник или карточку студента.
   const assignment = Object.fromEntries(
     ['title', 'description', 'additional', 'rules'].map((k) => [k, parsed.assignment[k]]),
@@ -83,13 +85,13 @@ function build(w, p, repo) {
 function prepare(w, p, repo) {
   const b = build(w, p, repo);
   if (p.provider === 'openai') {
-    if (!w.aiRuntime?.keyStore) throw new UserError('Настоящий ИИ доступен только в Electron.');
+    if (!w.aiRuntime?.keyStore) throw new UserError('Päris TI on saadaval ainult Electronis.');
     if (!w.aiRuntime.keyStore.info().hasKey)
-      throw new UserError('Сначала сохраните ключ в «Подключении ИИ».');
+      throw new UserError('Salvestage kõigepealt võti jaotises „TI ühendus“.');
     b.request.model = repo.preferences().model;
     b.request.wireRequest = openAiBody(b.request);
   } else if (!w.aiDevelopment)
-    throw new UserError('Тестовая проверка ИИ доступна только при разработке.');
+    throw new UserError('Test-TI kontroll on saadaval ainult arenduse ajal.');
   return b;
 }
 export function previewAiCheck(w, p) {
@@ -143,7 +145,7 @@ export async function runAiCheck(w, p, options = {}) {
     repo.get(id) ||
     w.aiPending.has(id)
   )
-    throw new UserError('Неверный или повторный идентификатор запуска.');
+    throw new UserError('Vale või korduv käivituse identifikaator.');
   const b = prepare(w, p, repo);
   let provider;
   if (providerName === 'openai') {
@@ -157,10 +159,10 @@ export async function runAiCheck(w, p, options = {}) {
       confirmation.request !== JSON.stringify(b.request.wireRequest)
     )
       throw new UserError(
-        'Запрос изменился или не подтверждён. Просмотрите его и подтвердите отправку заново.',
+        'Päring on muutunud või kinnitamata. Vaadake see üle ja kinnitage saatmine uuesti.',
       );
     if ([...w.aiPending.values()].some((x) => x.provider === 'openai'))
-      throw new UserError('Дождитесь завершения текущей проверки OpenAI.');
+      throw new UserError('Oodake, kuni praegune OpenAI kontroll lõpeb.');
     const spent = repo.spent(monthStart()),
       limit = repo.preferences().monthlyLimit;
     const estimate = estimateCost(
@@ -168,7 +170,7 @@ export async function runAiCheck(w, p, options = {}) {
       Math.ceil(JSON.stringify(b.request.wireRequest).length / 4),
     );
     if (spent >= limit || (estimate !== null && spent + estimate > limit))
-      throw new UserError('Достигнут месячный лимит расходов приложения.');
+      throw new UserError('Rakenduse kuu kulude limiit on täis.');
     provider = createOpenAiProvider(w.aiRuntime.keyStore.load(), w.aiRuntime.fetch);
   } else provider = createMockProvider(p.scenario);
   w.transaction(() =>
@@ -205,8 +207,7 @@ export async function runAiCheck(w, p, options = {}) {
     const value = validateResponse(response.text, b.criteria, b.request.input.cells);
     w.transaction(() => {
       const current = context(w, p);
-      if (current.author.id !== b.author.id)
-        throw new UserError('Автор изменился во время проверки.');
+      if (current.author.id !== b.author.id) throw new UserError('Autor muutus kontrolli ajal.');
       repo.results(id, value, b.criteria);
       repo.finish(id, 'completed', { text: response.text, value, usage: response.usage });
     });
@@ -216,7 +217,9 @@ export async function runAiCheck(w, p, options = {}) {
         text: response?.text ?? null,
         usage: response?.usage ?? null,
         error:
-          error instanceof UserError ? error.message : 'Не удалось сохранить результаты проверки.',
+          error instanceof UserError
+            ? error.message
+            : 'Kontrolli tulemusi ei õnnestunud salvestada.',
       }),
     );
   } finally {

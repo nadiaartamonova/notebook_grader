@@ -5,23 +5,23 @@ export function AssignmentPage({ assignment, course, data, load }) {
     <>
       <section className="panel rubric-panel">
         <div className="panel-head">
-          <h3>Условие задания</h3>
+          <h3>Ülesande tekst</h3>
         </div>
         <p className="criterion-description">
-          {assignment.description || 'Описание пока не добавлено.'}
+          {assignment.description || 'Kirjeldust pole veel lisatud.'}
         </p>
       </section>
       <section className="panel rubric-panel">
         <div className="panel-head">
-          <h3>Критерии оценивания</h3>
-          <span className="pill">Максимум: {assignment.max}</span>
+          <h3>Hindamiskriteeriumid</h3>
+          <span className="pill">Maksimum: {assignment.max}</span>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Критерий</th>
-                <th>Баллы</th>
+                <th>Kriteerium</th>
+                <th>Punktid</th>
               </tr>
             </thead>
             <tbody>
@@ -37,13 +37,13 @@ export function AssignmentPage({ assignment, course, data, load }) {
             </tbody>
           </table>
         </div>
-        <h3 className="section-space">Дополнительные требования</h3>
-        <p className="criterion-description muted">{assignment.additional || 'Не указаны.'}</p>
-        <p className="hint">Требования без баллов сами по себе не снижают оценку.</p>
+        <h3 className="section-space">Lisanõuded</h3>
+        <p className="criterion-description muted">{assignment.additional || 'Määramata.'}</p>
+        <p className="hint">Punktideta nõuded iseenesest hinnet ei alanda.</p>
         {assignment.rule_revision_id !== course.rulesRevision && (
           <div className="inline-note">
-            Правила курса изменились после сохранения задания. При следующем сохранении задания
-            будет создана версия с текущими правилами.
+            Kursuse reeglid on pärast ülesande salvestamist muutunud. Ülesande järgmisel
+            salvestamisel luuakse kehtivate reeglitega versioon.
           </div>
         )}
       </section>

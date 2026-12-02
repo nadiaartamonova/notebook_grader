@@ -32,7 +32,7 @@ else {
           event.senderFrame !== event.sender.mainFrame ||
           event.senderFrame.url !== page
         )
-          throw new Error('Недопустимый источник запроса.');
+          throw new Error('Lubamatu päringu allikas.');
         try {
           let data = await store.dispatch(command, payload);
           if (command === 'copyReviewText') {
@@ -46,7 +46,7 @@ else {
             error:
               error instanceof UserError
                 ? error.message
-                : 'Не удалось сохранить данные. Повторите попытку. Если ошибка сохраняется, проверьте свободное место на диске.',
+                : 'Andmeid ei õnnestunud salvestada. Proovige uuesti. Kui viga kordub, kontrollige vaba kettaruumi.',
           };
         }
       });
@@ -55,7 +55,7 @@ else {
         height: 880,
         minWidth: 800,
         minHeight: 600,
-        title: 'Практикум',
+        title: 'Praktikum',
         show: false,
         webPreferences: {
           preload: join(__dirname, 'preload.cjs'),
@@ -75,8 +75,9 @@ else {
     })
     .catch((error) => {
       dialog.showErrorBox(
-        'Практикум не удалось открыть',
-        'Не удалось открыть локальную базу или интерфейс. Данные не удалены.\n' + error.message,
+        'Praktikumi ei õnnestunud avada',
+        'Kohalikku andmebaasi või kasutajaliidest ei õnnestunud avada. Andmeid ei kustutatud.\n' +
+          error.message,
       );
       app.quit();
     });

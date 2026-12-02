@@ -5,9 +5,9 @@ import { Icon } from '../ui/Icon.jsx';
 
 const fmt = (n) => (n === null || n === undefined || n === '' ? '—' : String(n).replace('.', ','));
 const types = {
-  violation: 'Нарушение',
-  recommendation: 'Рекомендация',
-  assumption: 'Предположение',
+  violation: 'Rikkumine',
+  recommendation: 'Soovitus',
+  assumption: 'Oletus',
 };
 
 // Предложение ИИ и решение преподавателя хранятся отдельно. ИИ только подсказывает:
@@ -94,7 +94,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
       ].join('\n');
       const copied = await command('copyReviewText', { ...context, importId: work.importId, text });
       if (!copied.copied) await navigator.clipboard.writeText(copied.text);
-      setCopied('Отзыв скопирован');
+      setCopied('Tagasiside kopeeritud');
     });
   }
   const status = review.current?.status;
@@ -106,7 +106,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
           <small>{work.file}</small>
         </div>
         <span className={`badge badge-${status ?? 'none'}`}>
-          {status === 'approved' ? 'Утверждено' : status === 'draft' ? 'Черновик' : 'Не оценена'}
+          {status === 'approved' ? 'Kinnitatud' : status === 'draft' ? 'Mustand' : 'Hindamata'}
         </span>
       </div>
 
@@ -114,16 +114,16 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
         <div className="ai-banner">
           <Icon name="spark" />
           <span>
-            Предложение ИИ · {ai.model} · <b>{fmt(ai.total)}</b> из {fmt(maximum)}
+            TI ettepanek · {ai.model} · <b>{fmt(ai.total)}</b> / {fmt(maximum)}
           </span>
           {editing && (
             <button className="secondary" disabled={busy} onClick={acceptAll}>
-              Принять всё
+              Võta kõik üle
             </button>
           )}
         </div>
       ) : (
-        <p className="hint">Проверки ИИ ещё нет — можно оценить вручную.</p>
+        <p className="hint">TI kontrolli veel pole — saate hinnata käsitsi.</p>
       )}
 
       <div className="criteria-list">
@@ -141,7 +141,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
                 {proposal ? (
                   <>
                     <span className="ai-points">
-                      ИИ: <b>{fmt(proposal.points)}</b> / {fmt(c.max)}
+                      TI: <b>{fmt(proposal.points)}</b> / {fmt(c.max)}
                     </span>
                     {editing && (
                       <button
@@ -151,19 +151,19 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
                           (Number(scores[i].points) === proposal.points && scores[i].points !== '')
                         }
                         onClick={() => accept(i)}
-                        title="Перенести балл и обоснование ИИ"
+                        title="Võta üle TI punktid ja põhjendus"
                       >
-                        Принять
+                        Võta üle
                       </button>
                     )}
                   </>
                 ) : (
-                  <span className="muted">ИИ: —</span>
+                  <span className="muted">TI: —</span>
                 )}
               </div>
               <div className="criterion-score">
                 <input
-                  aria-label={`Балл: ${c.name}`}
+                  aria-label={`Punktid: ${c.name}`}
                   type="number"
                   min="0"
                   max={c.max}
@@ -184,8 +184,8 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
                   <TextControl
                     as="textarea"
                     rows={2}
-                    aria-label={`Комментарий: ${c.name}`}
-                    placeholder="Комментарий к критерию"
+                    aria-label={`Kommentaar: ${c.name}`}
+                    placeholder="Kriteeriumi kommentaar"
                     maxLength={10000}
                     value={scores[i].comment}
                     disabled={busy || !editing}
@@ -198,7 +198,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
                     className="quiet add-comment"
                     onClick={() => setOpenComments((o) => ({ ...o, [c.id]: true }))}
                   >
-                    + комментарий
+                    + kommentaar
                   </button>
                 )
               )}
@@ -209,24 +209,24 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
 
       <div className="review-total">
         <span>
-          Сумма: <b>{fmt(sum)}</b> из {fmt(maximum)}
+          Kokku: <b>{fmt(sum)}</b> / {fmt(maximum)}
         </span>
         <small className="muted">
-          Выставлено {filled} из {review.criteria.length}
+          Hinnatud {filled} / {review.criteria.length}
         </small>
       </div>
 
       <div className="feedback-head">
-        <h3>Отзыв студенту</h3>
+        <h3>Tagasiside üliõpilasele</h3>
         {editing && ai?.feedback && (
           <button className="quiet" disabled={busy} onClick={() => setFeedback(ai.feedback)}>
-            Вставить отзыв ИИ
+            Lisa TI tagasiside
           </button>
         )}
       </div>
       <TextControl
         as="textarea"
-        aria-label="Общий отзыв студенту"
+        aria-label="Üldine tagasiside üliõpilasele"
         maxLength={50000}
         value={feedback}
         disabled={busy || !editing}
@@ -236,7 +236,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
       {ai?.findings?.length > 0 && (
         <details className="ai-findings" open>
           <summary>
-            Замечания ИИ ({ai.findings.length})
+            TI märkused ({ai.findings.length})
             {editing && (
               <button
                 className="quiet add-findings"
@@ -246,7 +246,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
                   addFindings();
                 }}
               >
-                Добавить в отзыв
+                Lisa tagasisidesse
               </button>
             )}
           </summary>
@@ -254,7 +254,7 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
             {ai.findings.map((f, i) => (
               <li key={i} className={`finding-${f.type}`}>
                 <b>{types[f.type]}</b>
-                {f.cell ? ` · ячейка ${f.cell}` : ''}: {f.text}
+                {f.cell ? ` · lahter ${f.cell}` : ''}: {f.text}
                 {f.recommendation && <small>{f.recommendation}</small>}
               </li>
             ))}
@@ -265,41 +265,41 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
       <div className="review-actions">
         <button className="secondary" disabled={busy} onClick={copyFeedback}>
           <Icon name="copy" />
-          Скопировать отзыв
+          Kopeeri tagasiside
         </button>
         <span className="spacer" />
         {editing ? (
           <>
             <button className="secondary" disabled={busy} onClick={() => save('draft')}>
-              Сохранить черновик
+              Salvesta mustand
             </button>
             <button className="primary" disabled={busy} onClick={() => save('approved')}>
               <Icon name="check" />
-              Утвердить оценку
+              Kinnita hinne
             </button>
           </>
         ) : (
           <button className="secondary" onClick={() => setEditing(true)}>
-            Создать исправление
+            Loo parandus
           </button>
         )}
       </div>
       <p role="status" className="review-status">
         {copied ||
           (status === 'approved'
-            ? 'Оценка утверждена'
+            ? 'Hinne kinnitatud'
             : review.current
-              ? 'Черновик сохранён'
-              : 'Оценка ещё не сохранена')}
+              ? 'Mustand salvestatud'
+              : 'Hinnet pole veel salvestatud')}
       </p>
       {review.history.length > 1 && (
         <details>
-          <summary>История решений ({review.history.length})</summary>
+          <summary>Otsuste ajalugu ({review.history.length})</summary>
           <ul>
             {review.history.map((r) => (
               <li key={r.id}>
-                Версия {r.revision} · {r.status === 'approved' ? 'Утверждено' : 'Черновик'} ·{' '}
-                {new Date(r.createdAt).toLocaleString('ru-RU')}
+                Versioon {r.revision} · {r.status === 'approved' ? 'Kinnitatud' : 'Mustand'} ·{' '}
+                {new Date(r.createdAt).toLocaleString('et-EE')}
               </li>
             ))}
           </ul>

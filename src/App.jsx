@@ -59,7 +59,7 @@ export function App() {
       const { recoveryCode, ...state } = updated;
       setData(state);
       setModal(recoveryCode ? { type: 'recoveryCode', code: recoveryCode } : null);
-      setNotice(success || 'Сохранено');
+      setNotice(success || 'Salvestatud');
       after?.();
     } catch (e) {
       if (modal) setModalError(e.message);
@@ -73,12 +73,12 @@ export function App() {
     return (
       <div className="startup">
         <Brand />
-        <h1>{error ? 'Не удалось открыть данные' : 'Открываем данные…'}</h1>
+        <h1>{error ? 'Andmeid ei õnnestunud avada' : 'Avame andmed…'}</h1>
         {error && (
           <>
             <p role="alert">{error}</p>
             <button className="primary" onClick={load}>
-              Повторить
+              Proovi uuesti
             </button>
           </>
         )}
@@ -86,7 +86,7 @@ export function App() {
     );
   const dialogs =
     modal?.type === 'aiSettings' && profile ? (
-      <WorkDialog title="Подключение ИИ" close={() => setModal(null)}>
+      <WorkDialog title="TI ühendus" close={() => setModal(null)}>
         <AiSettings
           profileId={profile.id}
           onDone={(message) => {

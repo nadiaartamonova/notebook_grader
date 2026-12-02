@@ -144,7 +144,7 @@ export function createAiRepository(db) {
     },
     recover() {
       db.run(
-        "UPDATE check_runs SET status='interrupted',finished_at=?,error='Проверка прервана перезапуском приложения.' WHERE status IN ('queued','running')",
+        "UPDATE check_runs SET status='interrupted',finished_at=?,error='Kontroll katkes rakenduse taaskäivitamise tõttu.' WHERE status IN ('queued','running')",
         new Date().toISOString(),
       );
     },

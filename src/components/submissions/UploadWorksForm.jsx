@@ -14,7 +14,7 @@ export function UploadWorksForm({
     <>
       <p>{student ? `${student.name} · ${assignment.name}` : assignment.name}</p>
       <input
-        aria-label="Выберите ноутбуки"
+        aria-label="Valige märkmikud"
         type="file"
         accept=".ipynb"
         multiple
@@ -28,7 +28,7 @@ export function UploadWorksForm({
           <strong>{r.file.name}</strong>
           {!student && (
             <select
-              aria-label={`Автор ${r.file.name}`}
+              aria-label={`Autor: ${r.file.name}`}
               disabled={busy || r.saved}
               value={r.studentId}
               onChange={(e) =>
@@ -37,10 +37,10 @@ export function UploadWorksForm({
                 )
               }
             >
-              <option value="">Автор не назначен</option>
+              <option value="">Autor määramata</option>
               {course.students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} · {s.number || 'без номера'}
+                  {s.name} · {s.number || 'numbrita'}
                 </option>
               ))}
             </select>
@@ -55,13 +55,13 @@ export function UploadWorksForm({
           disabled={busy}
           onChange={(e) => setRepeat(e.target.checked)}
         />
-        При повторной сдаче сохранить новую версию
+        Korduva esituse korral salvesta uus versioon
       </label>
       <p className="hint">
-        Автор не определяется по имени файла. Работы без автора можно распределить после загрузки.
+        Autorit ei tuvastata failinime järgi. Autorita töid saab jaotada pärast üleslaadimist.
       </p>
       <button className="primary" disabled={busy || !rows.some((r) => !r.saved)} onClick={upload}>
-        {busy ? 'Загрузка…' : 'Сохранить файлы'}
+        {busy ? 'Laadimine…' : 'Salvesta failid'}
       </button>
     </>
   );

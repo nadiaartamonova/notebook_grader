@@ -43,14 +43,14 @@ export class WorkspaceService {
       profileId !== this.active() ||
       !this.repositories.profiles.find(profileId)
     ) {
-      throw new UserError('Профиль изменился. Обновите страницу и повторите действие.');
+      throw new UserError('Profiil on muutunud. Värskendage lehte ja korrake toimingut.');
     }
   }
   requireCourse(profileId, courseId) {
     this.requireProfile(profileId);
     const course =
       typeof courseId === 'string' && this.repositories.courses.findOwned(courseId, profileId);
-    if (!course) throw new UserError('Курс не найден в текущем профиле.');
+    if (!course) throw new UserError('Kursust ei leitud praegusest profiilist.');
     return course;
   }
   latestRules(courseId) {
@@ -151,8 +151,7 @@ export class WorkspaceService {
   }
 
   dispatch(command, p = {}) {
-    if (!p || typeof p !== 'object' || Array.isArray(p))
-      throw new UserError('Неверный формат команды.');
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new UserError('Vale käsu vorming.');
     if (command === 'copyReviewText') return copyReviewText(this, p);
     if (aiSettingsCommands.has(command)) return aiSettingsCommand(this, command, p);
     if (command === 'previewAiCheck') return previewAiCheck(this, p);
@@ -166,7 +165,7 @@ export class WorkspaceService {
     if (command === 'state') return this.snapshot();
     if (submissionCommands.has(command)) return submissionCommand(this, command, p);
     const handler = workspaceCommands[command];
-    if (!Object.hasOwn(workspaceCommands, command)) throw new UserError('Неизвестная команда.');
+    if (!Object.hasOwn(workspaceCommands, command)) throw new UserError('Tundmatu käsk.');
     this.transaction(() => handler(this, p));
     return this.snapshot();
   }

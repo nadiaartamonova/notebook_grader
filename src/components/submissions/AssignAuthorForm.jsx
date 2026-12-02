@@ -18,26 +18,26 @@ export function AssignAuthorForm({
       <p>{view.work.file}</p>
       {view.type === 'changeAuthor' && (
         <p className="inline-note">
-          Прежний автор: {view.work.studentName}. Назначение останется в истории; копию для ИИ нужно
-          будет подготовить заново.
+          Varasem autor: {view.work.studentName}. Määramine jääb ajalukku; TI koopia tuleb uuesti
+          ette valmistada.
         </p>
       )}
       <label>
-        Студент
+        Üliõpilane
         <select value={author} disabled={busy} onChange={(e) => setAuthor(e.target.value)}>
-          <option value="">Выберите студента</option>
+          <option value="">Valige üliõpilane</option>
           {course.students
             .filter((s) => view.type !== 'changeAuthor' || s.id !== view.work.studentId)
             .map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} · {s.number || 'без номера'}
+                {s.name} · {s.number || 'numbrita'}
               </option>
             ))}
         </select>
       </label>
       <label className="checkline">
         <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
-        Если работа уже есть, сохранить новую версию
+        Kui töö on juba olemas, salvesta uus versioon
       </label>
       <button
         className="primary"
@@ -59,7 +59,7 @@ export function AssignAuthorForm({
           })
         }
       >
-        {view.type === 'changeAuthor' ? 'Изменить автора' : 'Назначить'}
+        {view.type === 'changeAuthor' ? 'Muuda autorit' : 'Määra'}
       </button>
     </>
   );

@@ -34,7 +34,7 @@ async function fixture(t) {
   const students = store.snapshot().courses[0].students;
   p.assignmentId = store.dispatch('saveAssignment', {
     ...p,
-    name: 'Задание',
+    name: 'Ülesanne',
     criteria: [{ name: 'Логика', points: 5 }],
   }).courses[0].assignments[0].id;
   const bytes = Buffer.from(
@@ -76,7 +76,7 @@ test('author changes append history, invalidate all old copies and reserve versi
     body: old.body,
     reviewed: true,
   });
-  assert.throws(() => f.change(first, b.id), /Подтвердите/);
+  assert.throws(() => f.change(first, b.id), /Kinnitage/);
   assert.equal(f.store.get('SELECT COUNT(*) n FROM author_events').n, 2);
   f.change(first, b.id, { confirmNewVersion: true });
   const changed = f.works().find((w) => w.importId === first.importId);
@@ -86,7 +86,7 @@ test('author changes append history, invalidate all old copies and reserve versi
   assert.equal(f.store.dispatch('getPreparedCopy', p), null);
   assert.throws(
     () => f.store.dispatch('savePreparedCopy', { ...p, expectedId: edited.id, body: edited.body }),
-    /уже изменена/,
+    /juba muudetud/,
   );
   assert.equal(f.store.get('SELECT body FROM prepared_copies WHERE id=?', old.id).body, old.body);
   const history = f.store.dispatch('getSubmissionHistory', p);
@@ -96,7 +96,7 @@ test('author changes append history, invalidate all old copies and reserve versi
   );
   assert.ok(history.authors.every((e) => e.createdAt && e.changedBy === 'Преподаватель'));
   assert.equal(history.authors[1].previousId, history.authors[0].id);
-  assert.ok(history.copies.every((c) => c.invalidReason === 'Автор работы изменён'));
+  assert.ok(history.copies.every((c) => c.invalidReason === 'Töö autor muudetud'));
   const fresh = f.store.dispatch('prepareSubmission', p);
   assert.notEqual(fresh.request_id, old.request_id);
   assert.equal(fresh.revision, 3);
@@ -106,7 +106,7 @@ test('author changes append history, invalidate all old copies and reserve versi
   f.change(changed, a.id, { confirmNewVersion: true });
   assert.equal(f.works().find((w) => w.importId === first.importId).version, 3);
   assert.equal(f.works().find((w) => w.importId === second.importId).version, 1);
-  assert.throws(() => f.change(first, b.id, { confirmNewVersion: true }), /уже изменён/);
+  assert.throws(() => f.change(first, b.id, { confirmNewVersion: true }), /juba muudetud/);
   assert.throws(() => f.store.run('UPDATE submission_versions SET version=99'), /Immutable/);
   assert.throws(() => f.store.run('DELETE FROM prepared_copies'), /Immutable/);
   assert.throws(() => f.store.run('UPDATE author_events SET student_name=?', 'Other'), /Immutable/);
@@ -134,7 +134,7 @@ test('soft deletion retains bytes and history but blocks every current-work oper
     p = { ...f.p, importId: work.importId };
   f.store.dispatch('prepareSubmission', p);
   const file = f.store.get('SELECT storage_key FROM imports WHERE id=?', work.importId).storage_key;
-  assert.throws(() => f.store.dispatch('deleteSubmission', p), /Подтвердите/);
+  assert.throws(() => f.store.dispatch('deleteSubmission', p), /Kinnitage/);
   f.store.dispatch('deleteSubmission', { ...p, confirmDelete: true });
   assert.equal(f.works().length, 0);
   assert.deepEqual(readFileSync(join(f.directory, 'files', file)), f.bytes);
@@ -155,7 +155,7 @@ test('soft deletion retains bytes and history but blocks every current-work oper
           studentId: f.students[1].id,
           expectedAuthorEventId: work.authorEventId,
         }),
-      /не найдена/,
+      /ei leitud/,
     );
   assert.equal(f.upload(f.students[0].id).version, 2);
 });
@@ -168,11 +168,11 @@ test('student editing enforces profile uniqueness, preserves copies and exclusio
   const copy = f.store.dispatch('prepareSubmission', { ...f.p, importId: work.importId });
   assert.throws(
     () => f.store.dispatch('editStudent', { ...p, name: 'Changed', number: b.number }),
-    /принадлежит/,
+    /kuulub/,
   );
   assert.throws(
     () => f.store.dispatch('editStudent', { ...p, name: ' ', number: 'X' }),
-    /Проверьте/,
+    /Kontrollige/,
   );
   f.store.dispatch('editStudent', { ...p, name: 'Alice Mägi', number: 'A-2' });
   assert.equal(f.store.get('SELECT name FROM students WHERE id=?', a.id).name, 'Alice Mägi');
@@ -182,12 +182,12 @@ test('student editing enforces profile uniqueness, preserves copies and exclusio
   );
   assert.throws(
     () => f.store.dispatch('excludeStudent', { ...p, confirmExclude: true }),
-    /Сначала переназначьте/,
+    /kõigepealt ümber/,
   );
   f.change(work, b.id);
   f.store.dispatch('excludeStudent', { ...p, confirmExclude: true });
   assert.equal(f.store.snapshot().courses[0].students.length, 1);
-  assert.throws(() => f.change(f.works()[0], a.id, { confirmNewVersion: true }), /текущей группы/);
+  assert.throws(() => f.change(f.works()[0], a.id, { confirmNewVersion: true }), /praeguse rühma/);
   f.store.dispatch('addStudent', { ...f.p, name: 'Alice Mägi', number: 'A-2' });
   assert.equal(f.store.snapshot().courses[0].students.length, 2);
   assert.equal(f.store.get('SELECT COUNT(*) n FROM enrollments').n, 2);
@@ -213,7 +213,7 @@ test('cross-course and cross-profile commands cannot alter work or students', as
     name: 'Other',
     number: 'OTHER',
   }).courses[1].students[0];
-  assert.throws(() => f.change(work, otherStudent.id), /текущей группы/);
+  assert.throws(() => f.change(work, otherStudent.id), /praeguse rühma/);
   assert.throws(
     () =>
       f.store.dispatch('editStudent', {
@@ -222,7 +222,7 @@ test('cross-course and cross-profile commands cannot alter work or students', as
         name: 'Hack',
         number: '',
       }),
-    /не найден/,
+    /ei leitud/,
   );
   assert.throws(
     () =>
@@ -232,7 +232,7 @@ test('cross-course and cross-profile commands cannot alter work or students', as
         importId: work.importId,
         confirmDelete: true,
       }),
-    /Задание не найдено/,
+    /Ülesannet ei leitud/,
   );
   const profileId = (
     await f.store.dispatch('createProfile', {
@@ -252,7 +252,7 @@ test('cross-course and cross-profile commands cannot alter work or students', as
           confirmDelete: true,
           confirmExclude: true,
         }),
-      /Курс не найден/,
+      /Kursust ei leitud/,
     );
 });
 
@@ -291,14 +291,14 @@ test('unassigned imports can be hidden, and failed import leaves no partial data
   assert.equal(f.store.repositories.submissions.listPending().length, 0);
   assert.throws(
     () => f.store.dispatch('assignSubmission', { ...p, studentId: f.students[0].id }),
-    /не найдена/,
+    /ei leitud/,
   );
   const before = f.store.get('SELECT COUNT(*) n FROM imports').n;
   const save = f.store.files.saveOriginal;
   f.store.files.saveOriginal = () => {
     throw Error('Disk failure');
   };
-  assert.throws(() => f.upload(f.students[0].id), /Не удалось завершить импорт/);
+  assert.throws(() => f.upload(f.students[0].id), /Importi ei õnnestunud lõpetada/);
   f.store.files.saveOriginal = save;
   assert.equal(f.store.get('SELECT COUNT(*) n FROM imports').n, before);
   assert.equal(f.store.get('SELECT COUNT(*) n FROM submission_versions').n, 0);
