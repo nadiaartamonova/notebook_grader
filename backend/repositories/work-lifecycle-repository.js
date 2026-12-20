@@ -13,7 +13,8 @@ export function createLifecycleRepository(db) {
         `SELECT i.id AS importId,i.original_name AS file,i.status,i.error,
         i.cell_count AS cells,i.created_at AS createdAt,v.id AS versionId,a.version,
         a.id AS authorEventId,s.id AS studentId,s.name AS studentName,s.student_number AS studentNumber,
-        p.id AS preparedId,p.reviewed
+        p.id AS preparedId,p.reviewed,
+        (SELECT SUM(c.half_points) FROM criteria c WHERE c.revision_id=i.assignment_revision_id)/2.0 AS max
         FROM imports i LEFT JOIN submission_versions v ON v.import_id=i.id
         LEFT JOIN current_authors a ON a.import_id=i.id
         LEFT JOIN submissions sub ON sub.id=a.submission_id

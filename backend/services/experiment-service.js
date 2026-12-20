@@ -32,9 +32,12 @@ const half = (scores) => Object.fromEntries(scores.map((s) => [s.criterionId, s.
 const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
 const round = (n) => (n === null ? null : Math.round(n * 1000) / 1000);
 
+// Тестовые запуски (mock) в сравнение не входят, если по заданию есть настоящие.
+// Если настоящих нет совсем (разработка), берутся тестовые с отметкой testData.
 function collect(w, assignmentId) {
   const repo = createExperimentRepository(w.connection),
-    reviews = createReviewRepository(w.connection);
+    reviews = createReviewRepository(w.connection),
+    testData = !repo.hasRealRuns(assignmentId);
   const works = w.repositories.submissions
     .listWorks(assignmentId)
     .filter((x) => x.status === 'ready' && x.authorEventId)
@@ -47,7 +50,9 @@ function collect(w, assignmentId) {
       state = experimentState(w, work.authorEventId),
       blind = repo.blindReview(work.authorEventId),
       final = reviews.latest(work.authorEventId, true),
-      runs = repo.completedRuns(work.authorEventId);
+      runs = repo
+        .completedRuns(work.authorEventId)
+        .filter((r) => testData || r.provider !== 'mock');
     return {
       code: 'T' + (index + 1),
       importId: work.importId,
@@ -61,6 +66,7 @@ function collect(w, assignmentId) {
       runs: state.hidden
         ? []
         : runs.map((r) => ({
+            provider: r.provider,
             model: r.model,
             promptVersion: r.promptVersion,
             finishedAt: r.finishedAt,
@@ -123,7 +129,12 @@ export function getExperiment(w, p) {
   const assignment = requireAssignment(w, p),
     settings = createExperimentRepository(w.connection).settings(assignment.id),
     works = collect(w, assignment.id);
-  return { enabled: Boolean(settings.enabled), works, summary: summarize(works) };
+  return {
+    enabled: Boolean(settings.enabled),
+    testData: works.some((x) => x.runs.some((r) => r.provider === 'mock')),
+    works,
+    summary: summarize(works),
+  };
 }
 
 export function setExperiment(w, p) {
@@ -146,32 +157,14 @@ export function exportExperimentCsv(w, p) {
   const assignment = requireAssignment(w, p),
     works = collect(w, assignment.id).filter((x) => !x.state.hidden);
   const rows = [
-    ['töö', 'kriteerium', 'maksimum', 'allikas', 'käivitus', 'mudel', 'viip', 'punktid'],
+    ['töö', 'kriteerium', 'maksimum', 'allikas', 'käivitus', 'teenus', 'mudel', 'viip', 'punktid'],
   ];
+  const teacher = (work, c, source, scores) =>
+    rows.push([work.code, c.name, number(c.max), source, '', '', '', '', number(scores[c.id])]);
   for (const work of works)
     for (const c of work.criteria) {
-      if (work.blind)
-        rows.push([
-          work.code,
-          c.name,
-          number(c.max),
-          'õpetaja pime',
-          '',
-          '',
-          '',
-          number(work.blind[c.id]),
-        ]);
-      if (work.final)
-        rows.push([
-          work.code,
-          c.name,
-          number(c.max),
-          'õpetaja lõplik',
-          '',
-          '',
-          '',
-          number(work.final[c.id]),
-        ]);
+      if (work.blind) teacher(work, c, 'õpetaja pime', work.blind);
+      if (work.final) teacher(work, c, 'õpetaja lõplik', work.final);
       work.runs.forEach((r, i) =>
         rows.push([
           work.code,
@@ -179,6 +172,7 @@ export function exportExperimentCsv(w, p) {
           number(c.max),
           'TI',
           i + 1,
+          r.provider,
           r.model,
           r.promptVersion,
           number(r.scores[c.id]),

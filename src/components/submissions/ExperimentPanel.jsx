@@ -99,6 +99,11 @@ export function ExperimentPanel({ assignment, context, onRefresh }) {
               {error}
             </p>
           )}
+          {data.testData && (
+            <div className="inline-note">
+              Võrdluses on testvastused (mock), mitte päris TI tulemused. Uurimiseks neid ei kasuta.
+            </div>
+          )}
           {data.summary.length ? (
             <div className="table-wrap">
               <table className="experiment-summary">

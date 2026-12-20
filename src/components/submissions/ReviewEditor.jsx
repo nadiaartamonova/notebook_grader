@@ -110,11 +110,17 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
         </span>
       </div>
 
+      {ai?.stale && (
+        <div className="inline-note">
+          Töö koopiat on pärast viimast TI kontrolli muudetud. Soovitame kontrollida uuesti.
+        </div>
+      )}
       {ai ? (
         <div className="ai-banner">
           <Icon name="spark" />
           <span>
-            TI ettepanek · {ai.model} · <b>{fmt(ai.total)}</b> / {fmt(maximum)}
+            {ai.test ? 'Testvastus (mitte päris TI)' : 'TI ettepanek'} · {ai.model} ·{' '}
+            <b>{fmt(ai.total)}</b> / {fmt(maximum)}
           </span>
           {editing && (
             <button className="secondary" disabled={busy} onClick={acceptAll}>

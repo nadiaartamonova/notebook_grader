@@ -1,3 +1,3 @@
 // Текущая версия инструкции. Каждый запуск сохраняет версию, поэтому результаты разных
 // версий можно сравнивать; прежние версии не удаляются.
-export { instructions, version } from './review-v2.js';
+export { instructions, version } from './review-v3.js';

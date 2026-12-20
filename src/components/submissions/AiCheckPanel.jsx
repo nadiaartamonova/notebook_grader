@@ -220,11 +220,17 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
           See töö ei sobi pimehindamiseks: TI tulemus või hinne oli juba enne režiimi nähtav.
         </p>
       )}
+      {latest?.status === 'completed' && latest.stale && !running && (
+        <div className="inline-note">
+          Töö koopiat on pärast viimast TI kontrolli muudetud. Soovitame kontrollida uuesti.
+        </div>
+      )}
       {latest?.status === 'completed' && !latest.hidden && onReview && !running && (
         <div className="ai-banner">
           <Icon name="star" />
           <span>
-            TI tulemus: <b>{fmt(latest.scores.reduce((sum, s) => sum + s.points, 0))}</b> /{' '}
+            {latest.provider === 'mock' ? 'Testvastus' : 'TI tulemus'}:{' '}
+            <b>{fmt(latest.scores.reduce((sum, s) => sum + s.points, 0))}</b> /{' '}
             {fmt(latest.scores.reduce((sum, s) => sum + s.maximum, 0))}
           </span>
           <button className="primary" onClick={onReview}>
@@ -237,6 +243,7 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
         <details key={run.id} className="run-card" open={index === 0}>
           <summary>
             <span className={`badge badge-run-${run.status}`}>{statuses[run.status]}</span>
+            {run.provider === 'mock' && <span className="badge">Test</span>}
             <span>
               {run.model} · {run.prompt_version} ·{' '}
               {new Date(run.started_at ?? run.finished_at).toLocaleString('et-EE')}

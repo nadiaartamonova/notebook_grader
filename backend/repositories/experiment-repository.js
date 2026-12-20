@@ -58,6 +58,14 @@ export function createExperimentRepository(db) {
     markReview(reviewId, blind) {
       db.run('INSERT INTO review_modes VALUES (?,?)', reviewId, blind ? 1 : 0);
     },
+    hasRealRuns(assignmentId) {
+      return Boolean(
+        db.get(
+          "SELECT 1 FROM check_runs r JOIN imports i ON i.id=r.import_id WHERE i.assignment_id=? AND r.status='completed' AND r.provider!='mock' LIMIT 1",
+          assignmentId,
+        ),
+      );
+    },
     completedRuns(eventId) {
       return db
         .all(

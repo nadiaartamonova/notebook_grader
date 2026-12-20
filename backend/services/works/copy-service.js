@@ -5,6 +5,7 @@ import { readNotebook, preparePayload } from '../../domain/notebooks.js';
 import { parsePreparedCopy } from '../../dto/prepared-copy-input.js';
 import { createAiRepository } from '../../repositories/ai-repository.js';
 import { newId, nowIso, requireImport } from './context.js';
+import { ensureFormalChecks } from '../formal-checks-service.js';
 
 function copyContext(store, p) {
   const item = requireImport(store, p);
@@ -62,6 +63,7 @@ export function prepareCopy(store, p) {
     reviewed: false,
   });
   ai.linkKeys(copyId, assignment.criteria);
+  ensureFormalChecks(store, p);
   return latest();
 }
 

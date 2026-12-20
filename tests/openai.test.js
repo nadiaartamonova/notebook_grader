@@ -306,3 +306,20 @@ test('one confirmation covers a series of runs, then expires', async (t) => {
   assert.equal(calls, 3);
   assert.throws(() => f.s.dispatch('previewAiCheck', { ...f.p, count: 6 }), /mock/);
 });
+
+test('real OpenAI result beats a later test run in review and experiment', async (t) => {
+  const f = await fixture(t);
+  await f.s.dispatch('runAiCheck', f.confirm());
+  f.s.service.aiDevelopment = true;
+  await f.s.dispatch('runAiCheck', { ...f.p, provider: 'mock' });
+  const proposal = f.s.dispatch('getReview', f.p).aiProposal;
+  assert.deepEqual([proposal.provider, proposal.total, proposal.test], ['openai', 2.5, false]);
+  const work = f.s.snapshot().courses[0].assignments[0].works[0];
+  assert.deepEqual([work.aiScore, work.aiTest], [2.5, false]);
+  const experiment = f.s.dispatch('getExperiment', f.p);
+  assert.equal(experiment.testData, false);
+  assert.deepEqual(
+    experiment.works[0].runs.map((r) => r.provider),
+    ['openai'],
+  );
+});

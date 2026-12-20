@@ -13,9 +13,11 @@ export function createAiRepository(db) {
       ).total;
     },
     // Последний завершённый запуск по назначению автора: для строки работы и формы оценки.
+    // Настоящий запуск всегда важнее тестового (mock): тестовый показывается, только если
+    // других нет, и помечается test=true. stale — копия изменилась после этой проверки.
     latestCompleted(authorId) {
       const run = db.get(
-        "SELECT id,model,finished_at AS finishedAt,feedback FROM check_runs WHERE author_event_id=? AND status='completed' ORDER BY finished_at DESC, rowid DESC LIMIT 1",
+        "SELECT id,model,provider,copy_id AS copyId,finished_at AS finishedAt,feedback FROM check_runs WHERE author_event_id=? AND status='completed' ORDER BY provider='mock', finished_at DESC, rowid DESC LIMIT 1",
         authorId,
       );
       if (!run) return null;
@@ -25,6 +27,8 @@ export function createAiRepository(db) {
       );
       return {
         ...run,
+        test: run.provider === 'mock',
+        stale: this.copyChanged(run.copyId, authorId),
         scores: scores.map((s) => ({ ...s, points: s.halfPoints / 2 })),
         total: scores.reduce((sum, s) => sum + s.halfPoints, 0) / 2,
         findings: db.all(
@@ -32,6 +36,17 @@ export function createAiRepository(db) {
           run.id,
         ),
       };
+    },
+    // Сравнивается текст копии, а не номер редакции: повторное сохранение без правок не в счёт.
+    copyChanged(copyId, authorId) {
+      const latest = db.get(
+        `SELECT p.body FROM prepared_copies p JOIN copy_author_contexts c ON c.copy_id=p.id
+        WHERE c.author_event_id=? AND NOT EXISTS(SELECT 1 FROM copy_invalidations x WHERE x.copy_id=p.id)
+        ORDER BY p.revision DESC LIMIT 1`,
+        authorId,
+      );
+      const used = db.get('SELECT body FROM prepared_copies WHERE id=?', copyId);
+      return !latest || latest.body !== used?.body;
     },
     latestStatus(authorId) {
       return (
@@ -44,12 +59,13 @@ export function createAiRepository(db) {
     history(importId, authorId) {
       return db
         .all(
-          'SELECT id,provider,model,prompt_version,status,started_at,finished_at,input_tokens,output_tokens,estimated_cost,error,feedback FROM check_runs WHERE import_id=? AND author_event_id=? ORDER BY rowid DESC',
+          'SELECT id,provider,model,prompt_version,status,started_at,finished_at,input_tokens,output_tokens,estimated_cost,error,feedback,copy_id FROM check_runs WHERE import_id=? AND author_event_id=? ORDER BY rowid DESC',
           importId,
           authorId,
         )
-        .map((r) => ({
+        .map(({ copy_id, ...r }) => ({
           ...r,
+          stale: this.copyChanged(copy_id, authorId),
           scores: db.all(
             'SELECT c.name,s.half_points/2.0 AS points,c.half_points/2.0 AS maximum,s.justification FROM check_scores s JOIN criteria c ON c.id=s.criterion_id WHERE run_id=? ORDER BY c.position',
             r.id,

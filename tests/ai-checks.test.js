@@ -356,9 +356,14 @@ test('completed AI run is offered as a proposal in the review form and summarise
   assert.equal(typeof checked.formal.failed, 'number');
 });
 
-test('current instruction is review-v2: general rules, no task-specific hints, version stored in run', async (t) => {
+test('current instruction is review-v3: general rules, no task-specific hints, version stored in run', async (t) => {
   const { version, instructions: text } = await import('../backend/ai/prompts/index.js');
-  assert.equal(version, 'review-v2');
+  assert.equal(version, 'review-v3');
+  // v3: отзыв без суммы баллов — итог добавляет приложение по решению преподавателя.
+  assert.ok(!text.includes('итог баллов'));
+  assert.ok(text.includes('Не пиши в отзыве баллы'));
+  const v2 = await import('../backend/ai/prompts/review-v2.js');
+  assert.ok(v2.instructions.includes('в конце итог баллов'), 'v2 kept unchanged');
   for (const rule of [
     'каждое требование',
     'максимум критерия 0,5',
@@ -375,6 +380,6 @@ test('current instruction is review-v2: general rules, no task-specific hints, v
   const result = await s.dispatch('runAiCheck', p);
   assert.equal(
     s.get('SELECT prompt_version FROM check_runs WHERE id=?', result.id).prompt_version,
-    'review-v2',
+    'review-v3',
   );
 });

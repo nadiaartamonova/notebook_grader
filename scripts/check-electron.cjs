@@ -109,7 +109,7 @@ app
       const authReviewUi = await require('../tests/electron-auth-review.cjs')(window);
       const redactionUi = await require('../tests/electron-redaction.cjs')(window, page);
       const experimentUi = await require('../tests/electron-experiment.cjs')(window, page);
-      if (!exportedCsv?.includes('õpetaja pime') || !/;TI;3;mock-v1;/.test(exportedCsv))
+      if (!exportedCsv?.includes('õpetaja pime') || !/;TI;3;mock;mock-v1;/.test(exportedCsv))
         throw Error('Experiment CSV incomplete');
       if (!copiedFeedback?.includes('4,5 / 5')) throw Error('Feedback export omitted scores');
       mkdirSync(join(__dirname, '..', '.test-data'), { recursive: true });

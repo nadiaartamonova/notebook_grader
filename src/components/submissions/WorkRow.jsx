@@ -23,17 +23,23 @@ function steps(w) {
           hint: `Läbimata: ${w.formal.failed}`,
         }
       : { tone: 'done', label: 'Kontrollid', hint: 'Kõik formaalsed kontrollid läbitud' };
-  const ai = w.aiDone
+  const ai = w.aiStale
     ? {
-        tone: 'done',
+        tone: 'warn',
         label: 'TI',
-        hint: w.aiHidden
-          ? 'TI kontroll lõpetatud, tulemus peidetud kuni pimehindeni'
-          : 'TI kontroll lõpetatud',
+        hint: 'Koopiat on pärast TI kontrolli muudetud, kontrollige uuesti',
       }
-    : w.aiStatus === 'failed' || w.aiStatus === 'interrupted'
-      ? { tone: 'bad', label: 'TI', hint: 'Viimane TI kontroll ebaõnnestus' }
-      : { tone: 'todo', label: 'TI', hint: 'TI kontrolli pole käivitatud' };
+    : w.aiDone
+      ? {
+          tone: 'done',
+          label: 'TI',
+          hint: w.aiHidden
+            ? 'TI kontroll lõpetatud, tulemus peidetud kuni pimehindeni'
+            : 'TI kontroll lõpetatud',
+        }
+      : w.aiStatus === 'failed' || w.aiStatus === 'interrupted'
+        ? { tone: 'bad', label: 'TI', hint: 'Viimane TI kontroll ebaõnnestus' }
+        : { tone: 'todo', label: 'TI', hint: 'TI kontrolli pole käivitatud' };
   const review =
     w.reviewStatus === 'approved'
       ? { tone: 'done', label: 'Hinne', hint: 'Hinne kinnitatud' }
@@ -148,16 +154,18 @@ export function WorkRow({
               }
             >
               {fmt(w.teacherScore ?? w.draftScore ?? w.aiScore)}
-              <small> / {fmt(max)}</small>
+              <small> / {fmt(w.max ?? max)}</small>
             </b>
             <small>
               {w.reviewStatus === 'approved'
                 ? w.aiScore !== null
-                  ? `TI: ${fmt(w.aiScore)}`
+                  ? `${w.aiTest ? 'Test' : 'TI'}: ${fmt(w.aiScore)}`
                   : 'kinnitatud'
                 : w.reviewStatus === 'draft'
                   ? 'mustand'
-                  : 'TI hinnang'}
+                  : w.aiTest
+                    ? 'testvastus'
+                    : 'TI hinnang'}
             </small>
           </>
         ) : null}

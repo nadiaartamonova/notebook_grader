@@ -31,6 +31,8 @@ export function reviewSummary(workspace, eventId) {
       aiStatus: null,
       aiDone: false,
       aiHidden: false,
+      aiStale: false,
+      aiTest: false,
       formal: null,
     };
   const repo = createReviewRepository(workspace.connection),
@@ -53,6 +55,8 @@ export function reviewSummary(workspace, eventId) {
     aiStatus: ai.latestStatus(eventId),
     aiDone: Boolean(aiLatest),
     aiHidden: hidden,
+    aiStale: Boolean(aiLatest?.stale),
+    aiTest: Boolean(aiLatest?.test),
     formal: formalResults && {
       failed: formalResults.filter((r) => r.status === 'failed').length,
       passed: formalResults.filter((r) => r.status === 'passed').length,

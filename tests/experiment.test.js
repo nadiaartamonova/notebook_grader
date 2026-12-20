@@ -135,11 +135,11 @@ test('experiment hides AI results until a blind approved grade, then compares', 
   const csv = s.dispatch('exportExperimentCsv', p);
   assert.match(csv.fileName, /^eksperiment_Ulesanne_1_\d{4}-\d\d-\d\d\.csv$/);
   const lines = csv.text.trim().split('\r\n');
-  assert.equal(lines[0], 'töö;kriteerium;maksimum;allikas;käivitus;mudel;viip;punktid');
+  assert.equal(lines[0], 'töö;kriteerium;maksimum;allikas;käivitus;teenus;mudel;viip;punktid');
   assert.equal(lines.length, 1 + 2 * (1 + 1 + 3));
-  assert.ok(lines.includes('T1;Logic;5;õpetaja pime;;;;4'));
-  assert.ok(lines.includes("T1;'=Style;2;õpetaja pime;;;;1,5"));
-  assert.ok(lines.some((l) => /^T1;Logic;5;TI;3;mock-v1;review-v\d;5$/.test(l)));
+  assert.ok(lines.includes('T1;Logic;5;õpetaja pime;;;;;4'));
+  assert.ok(lines.includes("T1;'=Style;2;õpetaja pime;;;;;1,5"));
+  assert.ok(lines.some((l) => /^T1;Logic;5;TI;3;mock;mock-v1;review-v\d;5$/.test(l)));
   assert.ok(!csv.text.includes('Mari'));
 });
 
@@ -167,4 +167,50 @@ test('works already seen or graded openly are not blind; turning off reveals AI'
   s.dispatch('setExperiment', { ...p, enabled: true });
   assert.equal(row(fresh).aiHidden, false);
   assert.throws(() => s.dispatch('setExperiment', { ...p, enabled: 'yes' }), /eksperiment/);
+});
+
+test('stale AI proposal, max of the submitted revision and automatic formal checks', async (t) => {
+  const { s, p, works, grade, row } = await fixture(t);
+  const w = works[0];
+  // Формальные проверки выполнены при подготовке копии, повторная подготовка их не дублирует.
+  assert.equal(s.dispatch('getFormalChecks', w).runs.length, 1);
+  s.dispatch('prepareSubmission', w);
+  assert.equal(s.dispatch('getFormalChecks', w).runs.length, 1);
+
+  await s.dispatch('runAiCheck', w);
+  assert.equal(s.dispatch('getReview', w).aiProposal.stale, false);
+  assert.equal(s.dispatch('getReview', w).aiProposal.test, true);
+  assert.equal(row(w).aiTest, true);
+  const save = (body) =>
+    s.dispatch('savePreparedCopy', {
+      ...w,
+      expectedId: s.dispatch('getPreparedCopy', w).id,
+      body,
+      reviewed: true,
+    });
+  save(s.dispatch('getPreparedCopy', w).body);
+  assert.equal(s.dispatch('getReview', w).aiProposal.stale, false, 'same text is not a change');
+  save(s.dispatch('getPreparedCopy', w).body.replace('print(42)', 'print(43)'));
+  assert.equal(s.dispatch('getReview', w).aiProposal.stale, true);
+  assert.equal(row(w).aiStale, true);
+  assert.equal(s.dispatch('getAiHistory', w).runs[0].stale, true);
+  await s.dispatch('runAiCheck', w);
+  assert.equal(row(w).aiStale, false);
+  assert.equal(s.dispatch('getAiHistory', w).runs[1].stale, true, 'old run kept in history');
+
+  grade(w, [4, 2]);
+  assert.equal(row(w).max, 7);
+  const a = s.snapshot().courses[0].assignments[0];
+  s.dispatch('saveAssignment', {
+    ...p,
+    id: a.id,
+    expectedRevision: a.revision_id,
+    name: a.name,
+    criteria: [
+      { name: 'Logic', points: 8 },
+      { name: '=Style', points: 2 },
+    ],
+  });
+  assert.equal(s.snapshot().courses[0].assignments[0].max, 10);
+  assert.equal(row(w).max, 7, 'work keeps the maximum of its own revision');
 });
