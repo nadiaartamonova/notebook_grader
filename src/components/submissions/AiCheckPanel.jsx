@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { command } from '../../api.js';
 import { AiSettings } from '../forms/AiSettings.jsx';
 import { Icon } from '../ui/Icon.jsx';
@@ -23,12 +23,19 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
     [error, setError] = useState(''),
     [cell, setCell] = useState(null),
     [provider, setProvider] = useState('openai'),
+    [experiment, setExperiment] = useState(null),
+    [count, setCount] = useState(1),
+    [progress, setProgress] = useState(null),
+    stopped = useRef(false),
     [busy, setBusy] = useState(false);
   async function refresh() {
     const state = await command('getAiSettings', p);
     setSettings(state);
     if (!state.available && state.mockAvailable) setProvider('mock');
-    setRuns((await command('getAiHistory', p)).runs);
+    const history = await command('getAiHistory', p);
+    setRuns(history.runs);
+    setExperiment(history.experiment);
+    if (!history.experiment?.enabled) setCount(1);
   }
   useEffect(() => {
     refresh().catch((e) => setError(e.message));
@@ -44,20 +51,35 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
       setBusy(false);
     }
   }
+  // Серия запусков (эксперимент): одно подтверждение, запуски идут по очереди.
   async function send() {
-    const requestId = crypto.randomUUID();
-    setRunning(requestId);
     setError('');
+    stopped.current = false;
     try {
-      await command('runAiCheck', { ...p, provider, confirmationToken: preview.token, requestId });
+      for (let i = 0; i < preview.count && !stopped.current; i++) {
+        const requestId = crypto.randomUUID();
+        setRunning(requestId);
+        setProgress(preview.count > 1 ? `${i + 1} / ${preview.count}` : null);
+        await command('runAiCheck', {
+          ...p,
+          provider,
+          confirmationToken: preview.token,
+          requestId,
+        });
+        await refresh();
+      }
       setPreview(null);
-      await refresh();
       await onRefresh?.();
     } catch (e) {
       setError(e.message);
     } finally {
       setRunning(null);
+      setProgress(null);
     }
+  }
+  async function cancel(requestId) {
+    stopped.current = true;
+    await act(() => command('cancelAiCheck', { ...p, requestId }));
   }
   const latest = runs[0];
   const fmt = (n) => String(n).replace('.', ',');
@@ -89,7 +111,9 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
               className="primary"
               disabled={busy || !settings}
               onClick={() =>
-                act(async () => setPreview(await command('previewAiCheck', { ...p, provider })))
+                act(async () =>
+                  setPreview(await command('previewAiCheck', { ...p, provider, count })),
+                )
               }
             >
               <Icon name="spark" />
@@ -108,6 +132,22 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
                 <option value="mock">Test (võrguta)</option>
               </select>
             )}
+            {experiment?.enabled && (
+              <select
+                aria-label="Käivituste arv"
+                value={count}
+                onChange={(e) => {
+                  setCount(Number(e.target.value));
+                  setPreview(null);
+                }}
+              >
+                {[1, 3, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n === 1 ? '1 käivitus' : `${n} käivitust`}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         )
       )}
@@ -119,13 +159,19 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
             <dd>
               {preview.provider === 'openai' ? 'OpenAI' : 'Test'} · {preview.model}
             </dd>
+            {preview.count > 1 && (
+              <>
+                <dt>Käivitusi</dt>
+                <dd>{preview.count}</dd>
+              </>
+            )}
             <dt>Maht</dt>
             <dd>≈ {preview.inputTokens.toLocaleString('et-EE')} tokenit</dd>
             <dt>Maksumus</dt>
             <dd>
               {preview.inputCost === null
                 ? 'teadmata'
-                : `≈ $${preview.inputCost.toFixed(3)} sisend + vastus (hinnanguline)`}
+                : `≈ $${preview.inputCost.toFixed(3)} sisend + vastus (hinnanguline${preview.count > 1 ? ', kõik käivitused' : ''})`}
             </dd>
             <dt>Kuu jooksul</dt>
             <dd>
@@ -153,16 +199,28 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
       {running && (
         <div className="running-card" role="status">
           <span className="spinner" aria-hidden="true" />
-          Kontroll käib… tavaliselt kuni minut
-          <button
-            className="secondary"
-            onClick={() => act(() => command('cancelAiCheck', { ...p, requestId: running }))}
-          >
+          Kontroll käib{progress && ` (${progress})`}… tavaliselt kuni minut
+          <button className="secondary" onClick={() => cancel(running)}>
             Tühista
           </button>
         </div>
       )}
-      {latest?.status === 'completed' && onReview && !running && (
+      {experiment?.hidden && (
+        <div className="inline-note">
+          Eksperiment: TI tulemused on peidetud, kuni kinnitate oma hinde. Hinnake tööd ise.
+          {onReview && !running && (
+            <button className="secondary" onClick={onReview}>
+              Mine hindama
+            </button>
+          )}
+        </div>
+      )}
+      {experiment?.enabled && !experiment.hidden && !experiment.blindDone && (
+        <p className="hint">
+          See töö ei sobi pimehindamiseks: TI tulemus või hinne oli juba enne režiimi nähtav.
+        </p>
+      )}
+      {latest?.status === 'completed' && !latest.hidden && onReview && !running && (
         <div className="ai-banner">
           <Icon name="star" />
           <span>
@@ -202,6 +260,9 @@ export function AiCheckPanel({ context, work, onRefresh, onReview }) {
             </button>
           )}
           {run.error && <p className="error">{run.error}</p>}
+          {run.hidden && run.status === 'completed' && (
+            <p className="muted">Tulemus on peidetud kuni teie hindeni.</p>
+          )}
           {run.scores.length > 0 && (
             <table className="run-scores">
               <tbody>

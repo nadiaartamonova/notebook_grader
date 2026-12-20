@@ -5,6 +5,7 @@ import { UserError } from '../errors.js';
 import { reviewInput } from '../dto/review-input.js';
 import { createReviewRepository } from '../repositories/review-repository.js';
 import { createAiRepository } from '../repositories/ai-repository.js';
+import { experimentState, markReviewMode } from './experiment-service.js';
 
 function context(workspace, p) {
   const { item, author } = requireAuthoredWork(workspace, p);
@@ -28,12 +29,16 @@ export function reviewSummary(workspace, eventId) {
       draftScore: null,
       aiScore: null,
       aiStatus: null,
+      aiDone: false,
+      aiHidden: false,
       formal: null,
     };
   const repo = createReviewRepository(workspace.connection),
     latest = repo.latest(eventId),
     approved = read(repo, repo.latest(eventId, true)),
-    ai = createAiRepository(workspace.connection);
+    ai = createAiRepository(workspace.connection),
+    aiLatest = ai.latestCompleted(eventId),
+    hidden = experimentState(workspace, eventId).hidden;
   // Сводка последнего запуска формальных проверок: сколько не пройдено.
   const formalRun = workspace.connection.get(
     'SELECT results_json FROM formal_check_runs WHERE author_event_id=? ORDER BY rowid DESC LIMIT 1',
@@ -44,8 +49,10 @@ export function reviewSummary(workspace, eventId) {
     reviewStatus: latest?.status ?? 'ungraded',
     teacherScore: approved?.total ?? null,
     draftScore: latest?.status === 'draft' ? read(repo, latest).total : null,
-    aiScore: ai.latestCompleted(eventId)?.total ?? null,
+    aiScore: hidden ? null : (aiLatest?.total ?? null),
     aiStatus: ai.latestStatus(eventId),
+    aiDone: Boolean(aiLatest),
+    aiHidden: hidden,
     formal: formalResults && {
       failed: formalResults.filter((r) => r.status === 'failed').length,
       passed: formalResults.filter((r) => r.status === 'passed').length,
@@ -53,7 +60,8 @@ export function reviewSummary(workspace, eventId) {
   };
 }
 export function getReview(workspace, p) {
-  const { item, author, criteria, repo } = context(workspace, p);
+  const { item, author, criteria, repo } = context(workspace, p),
+    experiment = experimentState(workspace, author.id);
   return {
     authorEventId: author.id,
     assignmentRevisionId: item.assignment_revision_id,
@@ -66,7 +74,11 @@ export function getReview(workspace, p) {
     current: read(repo, repo.latest(author.id)),
     approved: read(repo, repo.latest(author.id, true)),
     history: repo.history(author.id),
-    aiProposal: createAiRepository(workspace.connection).latestCompleted(author.id),
+    // В эксперименте до слепой оценки подсказка ИИ не передаётся в интерфейс вовсе.
+    aiProposal: experiment.hidden
+      ? null
+      : createAiRepository(workspace.connection).latestCompleted(author.id),
+    experiment,
     feedbackLanguage: createAiRepository(workspace.connection).language(
       item.assignment_revision_id,
     ),
@@ -81,7 +93,8 @@ export function saveReview(workspace, p) {
     if ((previous?.id ?? null) !== (p.expectedReviewId ?? null))
       throw new UserError('Hinnet on juba muudetud. Avage see uuesti.');
     const values = reviewInput(p, criteria),
-      id = randomUUID();
+      id = randomUUID(),
+      experiment = experimentState(workspace, author.id);
     repo.insert({
       id,
       importId: item.id,
@@ -95,6 +108,7 @@ export function saveReview(workspace, p) {
       createdAt: new Date().toISOString(),
     });
     for (const score of values.scores) repo.insertScore(id, score);
+    markReviewMode(workspace, id, experiment);
     return getReview(workspace, p);
   });
 }

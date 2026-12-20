@@ -13,6 +13,7 @@ app
     const directory = mkdtempSync(join(tmpdir(), 'practicum-electron-check-'));
     let store;
     let copiedFeedback;
+    let exportedCsv;
     try {
       store = new Store(directory, { aiDevelopment: true });
       const created = await store.dispatch('createProfile', {
@@ -33,6 +34,10 @@ app
           if (command === 'copyReviewText') {
             copiedFeedback = data.text;
             return { ok: true, data: { copied: true } };
+          }
+          if (command === 'exportExperimentCsv') {
+            exportedCsv = data.text;
+            return { ok: true, data: { saved: true, fileName: data.fileName } };
           }
           return { ok: true, data };
         } catch (error) {
@@ -103,6 +108,9 @@ app
       const aiChecks = await require('../tests/electron-ai.cjs')(window);
       const authReviewUi = await require('../tests/electron-auth-review.cjs')(window);
       const redactionUi = await require('../tests/electron-redaction.cjs')(window, page);
+      const experimentUi = await require('../tests/electron-experiment.cjs')(window, page);
+      if (!exportedCsv?.includes('õpetaja pime') || !/;TI;3;mock-v1;/.test(exportedCsv))
+        throw Error('Experiment CSV incomplete');
       if (!copiedFeedback?.includes('4,5 / 5')) throw Error('Feedback export omitted scores');
       mkdirSync(join(__dirname, '..', '.test-data'), { recursive: true });
       writeFileSync(
@@ -122,6 +130,7 @@ app
           formalChecksUi,
           aiChecks,
           redactionUi,
+          experimentUi,
         }),
       );
       window.destroy();

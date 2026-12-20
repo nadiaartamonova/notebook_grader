@@ -23,12 +23,17 @@ function steps(w) {
           hint: `Läbimata: ${w.formal.failed}`,
         }
       : { tone: 'done', label: 'Kontrollid', hint: 'Kõik formaalsed kontrollid läbitud' };
-  const ai =
-    w.aiScore !== null
-      ? { tone: 'done', label: 'TI', hint: 'TI kontroll lõpetatud' }
-      : w.aiStatus === 'failed' || w.aiStatus === 'interrupted'
-        ? { tone: 'bad', label: 'TI', hint: 'Viimane TI kontroll ebaõnnestus' }
-        : { tone: 'todo', label: 'TI', hint: 'TI kontrolli pole käivitatud' };
+  const ai = w.aiDone
+    ? {
+        tone: 'done',
+        label: 'TI',
+        hint: w.aiHidden
+          ? 'TI kontroll lõpetatud, tulemus peidetud kuni pimehindeni'
+          : 'TI kontroll lõpetatud',
+      }
+    : w.aiStatus === 'failed' || w.aiStatus === 'interrupted'
+      ? { tone: 'bad', label: 'TI', hint: 'Viimane TI kontroll ebaõnnestus' }
+      : { tone: 'todo', label: 'TI', hint: 'TI kontrolli pole käivitatud' };
   const review =
     w.reviewStatus === 'approved'
       ? { tone: 'done', label: 'Hinne', hint: 'Hinne kinnitatud' }
@@ -51,7 +56,7 @@ function next(w) {
       label: !w.preparedId ? 'Loo koopia' : !w.reviewed ? 'Ava koopia' : 'Uuenda koopiat',
       icon: 'file',
     };
-  if (w.aiScore === null) return { step: 'ai', label: 'Kontrolli TI-ga', icon: 'spark' };
+  if (!w.aiDone) return { step: 'ai', label: 'Kontrolli TI-ga', icon: 'spark' };
   if (w.reviewStatus === 'approved')
     return { step: 'review', label: 'Hinne', icon: 'star', quiet: true };
   return {

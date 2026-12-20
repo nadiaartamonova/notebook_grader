@@ -122,6 +122,10 @@ export function ReviewEditor({ initial, context, work, onRefresh, action, busy }
             </button>
           )}
         </div>
+      ) : review.experiment?.hidden ? (
+        <div className="inline-note">
+          Pimehindamine: TI ettepanek on peidetud. See ilmub pärast teie hinde kinnitamist.
+        </div>
       ) : (
         <p className="hint">TI kontrolli veel pole — saate hinnata käsitsi.</p>
       )}

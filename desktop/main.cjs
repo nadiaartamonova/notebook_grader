@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, clipboard, safeStorage } = require('electron');
-const { join } = require('node:path');
+const { join, basename } = require('node:path');
+const { writeFileSync } = require('node:fs');
 const { pathToFileURL } = require('node:url');
 let store;
 const singleInstance = app.requestSingleInstanceLock();
@@ -38,6 +39,22 @@ else {
           if (command === 'copyReviewText') {
             clipboard.writeText(data.text);
             data = { copied: true };
+          }
+          // CSV эксперимента сохраняется туда, куда укажет преподаватель; BOM — для Excel.
+          if (command === 'exportExperimentCsv') {
+            const target = await dialog.showSaveDialog(
+              BrowserWindow.fromWebContents(event.sender),
+              {
+                title: 'Salvesta eksperimendi andmed',
+                defaultPath: data.fileName,
+                filters: [{ name: 'CSV', extensions: ['csv'] }],
+              },
+            );
+            if (target.canceled || !target.filePath) data = { saved: false };
+            else {
+              writeFileSync(target.filePath, '\ufeff' + data.text, 'utf8');
+              data = { saved: true, fileName: basename(target.filePath) };
+            }
           }
           return { ok: true, data };
         } catch (error) {

@@ -2391,3 +2391,20 @@ button.danger {
   width: 42px;
   height: 42px;
 }
+
+/* Эксперимент: сравнение ИИ и слепой оценки */
+.experiment-panel .panel-head .checkline {
+  margin: 0;
+}
+.experiment-panel table .num,
+.work-dialog table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.experiment-summary .total-row td {
+  font-weight: 700;
+  border-top: 2px solid var(--line, #d8dde6);
+}
+.inline-note > button {
+  margin-left: 0.75rem;
+}

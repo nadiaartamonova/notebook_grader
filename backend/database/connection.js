@@ -1,3 +1,4 @@
+import { experimentSchema } from './migrations/010-experiments.js';
 import { openAiSchema } from './migrations/009-openai.js';
 import { aiChecksSchema } from './migrations/008-ai-checks.js';
 import { formalChecksSchema } from './migrations/007-formal-checks.js';
@@ -27,6 +28,7 @@ export class Connection {
         formalChecksSchema,
         aiChecksSchema,
         openAiSchema,
+        experimentSchema,
       ]);
     } catch (error) {
       this.db.close();

@@ -3,6 +3,8 @@ import { runAiCheck, previewAiCheck, cancelAiCheck, getAiHistory } from './ai-se
 import { createAiRepository } from '../repositories/ai-repository.js';
 import { getFormalChecks, runFormalChecks } from './formal-checks-service.js';
 import { createFormalChecksRepository } from '../repositories/formal-checks-repository.js';
+import { experimentCommands } from './experiment-service.js';
+import { createExperimentRepository } from '../repositories/experiment-repository.js';
 import { getReview, saveReview, reviewSummary, copyReviewText } from './review-service.js';
 import { createCourse, copyCourse, saveRules } from './course-service.js';
 import { addStudent, editStudent, excludeStudent } from './student-service.js';
@@ -119,6 +121,7 @@ export class WorkspaceService {
           ...a,
           formalChecks: createFormalChecksRepository(this.connection).settings(a.revision_id),
           feedbackLanguage: createAiRepository(this.connection).language(a.revision_id),
+          experiment: Boolean(createExperimentRepository(this.connection).settings(a.id).enabled),
         },
         criteria,
         this.repositories.submissions.listWorks(a.id).map((work) => {
@@ -162,6 +165,10 @@ export class WorkspaceService {
     if (command === 'runFormalChecks') return runFormalChecks(this, p);
     if (command === 'getReview') return getReview(this, p);
     if (command === 'saveReview') return saveReview(this, p);
+    if (Object.hasOwn(experimentCommands, command)) {
+      const { run, transaction } = experimentCommands[command];
+      return transaction ? this.transaction(() => run(this, p)) : run(this, p);
+    }
     if (command === 'state') return this.snapshot();
     if (submissionCommands.has(command)) return submissionCommand(this, command, p);
     const handler = workspaceCommands[command];

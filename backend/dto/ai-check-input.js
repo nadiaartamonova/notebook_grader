@@ -10,7 +10,8 @@ export function validateAiCheckInput(p) {
     ) ||
     (p.provider !== undefined && !['mock', 'openai'].includes(p.provider)) ||
     (p.provider !== 'openai' && p.model !== undefined && p.model !== 'mock-v1') ||
-    !scenarios.includes(p.scenario ?? 'valid')
+    !scenarios.includes(p.scenario ?? 'valid') ||
+    (p.count !== undefined && (!Number.isInteger(p.count) || p.count < 1 || p.count > 5))
   )
     throw new UserError(
       'Määrake praeguse kursuse töö ja teadaoleva stsenaariumiga testteenusepakkuja mock.',

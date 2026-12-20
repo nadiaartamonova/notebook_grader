@@ -1,5 +1,6 @@
 import React from 'react';
 import { AssignmentWorks } from '../components/submissions/AssignmentWorks.jsx';
+import { ExperimentPanel } from '../components/submissions/ExperimentPanel.jsx';
 export function AssignmentPage({ assignment, course, data, load }) {
   return (
     <>
@@ -47,6 +48,12 @@ export function AssignmentPage({ assignment, course, data, load }) {
           </div>
         )}
       </section>
+      <ExperimentPanel
+        key={'experiment-' + assignment.id}
+        assignment={assignment}
+        context={{ profileId: data.active, courseId: course.id, assignmentId: assignment.id }}
+        onRefresh={load}
+      />
       <AssignmentWorks
         key={assignment.id}
         course={course}

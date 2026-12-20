@@ -11,6 +11,7 @@ import { instructions, version } from '../ai/prompts/index.js';
 import { responseSchema, validateResponse } from '../ai/response.js';
 import { createMockProvider } from '../ai/providers/mock.js';
 import { callProvider } from '../ai/provider-call.js';
+import { experimentState } from './experiment-service.js';
 
 function context(w, p) {
   return requireAuthoredWork(w, p);
@@ -100,12 +101,14 @@ export function previewAiCheck(w, p) {
     b = prepare(w, p, repo);
   const request = b.request.wireRequest ?? b.request,
     inputTokens = Math.ceil(JSON.stringify(request).length / 4);
-  const token = randomUUID();
+  const token = randomUUID(),
+    series = (one) => (one === null ? null : one * (p.count ?? 1));
   for (const [key, v] of w.aiPreviews) if (Date.now() > v.expires) w.aiPreviews.delete(key);
   w.aiPreviews.set(token, {
     profileId: p.profileId,
     importId: p.importId,
     request: JSON.stringify(request),
+    remaining: p.count ?? 1,
     expires: Date.now() + 300000,
   });
   return {
@@ -114,14 +117,23 @@ export function previewAiCheck(w, p) {
     model: b.request.model,
     request,
     inputTokens,
-    inputCost: p.provider === 'openai' ? estimateCost(b.request.model, inputTokens) : 0,
+    count: p.count ?? 1,
+    inputCost: p.provider === 'openai' ? series(estimateCost(b.request.model, inputTokens)) : 0,
     spent: repo.spent(monthStart()),
     monthlyLimit: repo.preferences().monthlyLimit,
   };
 }
 export function getAiHistory(w, p) {
-  const { item, author } = context(w, p);
-  return { runs: createAiRepository(w.connection).history(item.id, author.id) };
+  const { item, author } = context(w, p),
+    experiment = experimentState(w, author.id),
+    runs = createAiRepository(w.connection).history(item.id, author.id);
+  // Пока идёт слепая оценка, видно только состояние запусков, без баллов и замечаний.
+  return {
+    experiment,
+    runs: experiment.hidden
+      ? runs.map((r) => ({ ...r, scores: [], findings: [], feedback: null, hidden: true }))
+      : runs,
+  };
 }
 export function cancelAiCheck(w, p) {
   context(w, p);
@@ -161,6 +173,13 @@ export async function runAiCheck(w, p, options = {}) {
       throw new UserError(
         'Päring on muutunud või kinnitamata. Vaadake see üle ja kinnitage saatmine uuesti.',
       );
+    // Одно подтверждение покрывает серию из нескольких запусков (режим эксперимента).
+    if (confirmation.remaining > 1)
+      w.aiPreviews.set(p.confirmationToken, {
+        ...confirmation,
+        remaining: confirmation.remaining - 1,
+        expires: Date.now() + 300000,
+      });
     if ([...w.aiPending.values()].some((x) => x.provider === 'openai'))
       throw new UserError('Oodake, kuni praegune OpenAI kontroll lõpeb.');
     const spent = repo.spent(monthStart()),

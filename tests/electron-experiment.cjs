@@ -1,0 +1,46 @@
+module.exports = async function (window, page) {
+  const w = await window.webContents.executeJavaScript(`(async()=>{
+    const call=async(name,p)=>{const result=await window.practicum[name](p);if(!result.ok)throw Error(result.error);return result.data;};
+    const state=await call('state'),p={profileId:state.active};
+    p.courseId=(await call('createCourse',{...p,name:'Eksperiment',group:'E',year:2026,semester:'Осень',mode:'Дневное'})).courses.find(c=>c.name==='Eksperiment').id;
+    const student=(await call('addStudent',{...p,name:'Mari Kask',number:'77'})).courses.find(c=>c.id===p.courseId).students[0];
+    p.assignmentId=(await call('saveAssignment',{...p,name:'Eksperimendi ülesanne',criteria:[{name:'Loogika',points:4},{name:'Stiil',points:2}]})).courses.find(c=>c.id===p.courseId).assignments[0].id;
+    const notebook=btoa(JSON.stringify({nbformat:4,cells:[{cell_type:'code',source:'print(1)'}]}));
+    const course=(await call('importNotebook',{...p,studentId:student.id,name:'eksperiment.ipynb',base64:notebook})).courses.find(c=>c.id===p.courseId);
+    const w={...p,importId:course.assignments[0].works[0].importId};
+    const copy=await call('prepareSubmission',w);
+    await call('savePreparedCopy',{...w,expectedId:copy.id,body:copy.body,reviewed:true});
+    return w;
+  })()`);
+  await window.loadURL(page);
+  return window.webContents.executeJavaScript(`(async()=>{
+    const w=${JSON.stringify(w)};
+    const until=async(fn,label)=>{for(let i=0;i<200;i++){const value=fn();if(value)return value;await new Promise(r=>setTimeout(r,50));}throw Error('Experiment UI timeout: '+label);};
+    const button=async(text,root=document)=>{const el=await until(()=>Array.from(root.querySelectorAll('button')).find(b=>(b.textContent.trim()===text||b.getAttribute('aria-label')===text)&&!b.disabled),text);el.click();};
+    const dialog=()=>document.querySelector('dialog[open]');
+    const call=async(name,p)=>{const result=await window.practicum[name](p);if(!result.ok)throw Error(result.error);return result.data;};
+    const course=await until(()=>Array.from(document.querySelectorAll('.course-nav-item')).find(b=>b.textContent.includes('Eksperiment')),'course');course.click();
+    await button('Ava ülesanne');
+    const toggle=await until(()=>document.querySelector('input[aria-label="Eksperimendirežiim"]'),'toggle');
+    toggle.click();await until(()=>document.querySelector('input[aria-label="Eksperimendirežiim"]').checked,'experiment on');
+    await button('Kontrolli TI-ga');await until(()=>dialog()?.querySelector('select[aria-label="Käivituste arv"]'),'count select');
+    const select=dialog().querySelector('select[aria-label="Käivituste arv"]');
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(select,'3');select.dispatchEvent(new Event('change',{bubbles:true}));
+    await button('Valmista saatmine ette',dialog());await until(()=>dialog()?.querySelector('.confirm-card'),'confirm');
+    if(!dialog().innerText.includes('Käivitusi'))throw Error('Series count not shown');
+    await button('Kinnita ja saada',dialog());
+    await until(()=>dialog()?.querySelectorAll('.run-card').length===3&&!dialog().querySelector('.running-card'),'three runs');
+    if(dialog().querySelector('.run-scores')||!dialog().innerText.includes('peidetud kuni teie hindeni'))throw Error('AI result visible before blind grade');
+    await button('Sulge',dialog());await until(()=>!dialog(),'close ai');
+    await button('Võrdlus');await until(()=>dialog()?.innerText.includes('peidetud (3×)'),'hidden in comparison');
+    await button('Sulge',dialog());await until(()=>!dialog(),'close compare');
+    const review=await call('getReview',w);
+    if(review.aiProposal!==null||!review.experiment.hidden)throw Error('Review leaks AI');
+    await call('saveReview',{...w,expectedAuthorEventId:review.authorEventId,expectedReviewId:null,status:'approved',feedback:'Hea',scores:review.criteria.map((c,i)=>({criterionId:c.id,points:i?1.5:3,comment:''}))});
+    await button('Võrdlus');await until(()=>dialog()?.querySelector('.experiment-summary'),'summary');
+    if(!dialog().innerText.includes('Pimehinne olemas'))throw Error('Blind grade missing');
+    await button('Ekspordi CSV',dialog());await until(()=>dialog()?.innerText.includes('Salvestatud:'),'export');
+    await button('Sulge',dialog());await until(()=>!dialog(),'close compare 2');
+    return {toggle:true,hiddenRuns:true,series:true,comparison:true,csv:true};
+  })()`);
+};

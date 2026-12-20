@@ -285,3 +285,24 @@ test('OpenAI error detail is shown without the key; failed runs with usage count
       error.message.includes('[VÕTI PEIDETUD]'),
   );
 });
+test('one confirmation covers a series of runs, then expires', async (t) => {
+  let calls = 0;
+  const f = await fixture(t, async () => {
+    calls++;
+    return response();
+  });
+  const preview = f.s.dispatch('previewAiCheck', { ...f.p, count: 3 });
+  assert.equal(preview.count, 3);
+  assert.equal(preview.inputCost, estimateCost('gpt-6.1-sol', preview.inputTokens) * 3);
+  for (let i = 0; i < 3; i++)
+    assert.equal(
+      (await f.s.dispatch('runAiCheck', { ...f.p, confirmationToken: preview.token })).status,
+      'completed',
+    );
+  await assert.rejects(
+    f.s.dispatch('runAiCheck', { ...f.p, confirmationToken: preview.token }),
+    /kinnitamata/,
+  );
+  assert.equal(calls, 3);
+  assert.throws(() => f.s.dispatch('previewAiCheck', { ...f.p, count: 6 }), /mock/);
+});
